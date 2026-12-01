@@ -1,0 +1,343 @@
+
+/* =================================
+   WRAPPER CHÍNH
+================================= */
+
+.search-hero-wrapper {
+    width: 100%;
+    position: relative;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont,
+        'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* =================================
+   BANNER XANH
+================================= */
+
+.search-hero {
+    width: 100%;
+    height: 380px;
+    box-sizing: border-box;
+
+    background: linear-gradient(
+        90deg,
+        #001B48 0%,
+        #004E89 55%,
+        #006D77 100%
+    );
+
+    color: #ffffff;
+    padding-top: 48px;
+}
+
+.search-hero .container,
+.search-area .container {
+    max-width: 1110px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+.hero-content {
+    max-width: 680px;
+}
+
+.hero-content h1 {
+    margin: 0 0 14px;
+    font-size: 48px;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    color: #ffffff;
+}
+
+.hero-content p {
+    max-width: 620px;
+    margin: 0 0 26px;
+    color: #f0f6ff;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 28px;
+}
+
+/* NÚT KHÁM PHÁ */
+
+.hero-explore-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 4px;
+    background: #006ce4;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    text-decoration: none;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.hero-explore-btn:hover {
+    background: #0057b8;
+    color: #ffffff;
+}
+
+/* =================================
+   KHU VỰC TÌM KIẾM NỀN TRẮNG
+================================= */
+
+.search-area {
+    width: 100%;
+    min-height: 150px;
+    background: #ffffff;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.search-area .container {
+    position: relative;
+}
+
+/* =================================
+   THANH TÌM KIẾM
+================================= */
+
+.search-form {
+    position: absolute;
+    z-index: 5;
+
+    /* Đưa thanh tìm kiếm lên giữa hai nền */
+    top: -35px;
+    left: 16px;
+    right: 16px;
+
+    display: grid;
+    grid-template-columns: 1.55fr 1fr 1fr 0.95fr auto;
+    gap: 4px;
+
+    width: auto;
+    padding: 4px;
+    margin: 0;
+
+    background: #ffb700;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    box-sizing: border-box;
+}
+
+/* CÁC Ô NHẬP LIỆU */
+
+.search-field {
+    height: 62px;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 6px 14px;
+
+    background: #ffffff;
+    color: #1a1a1a;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.search-field svg {
+    flex-shrink: 0;
+    color: #474747;
+}
+
+.field-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.field-label {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 14px;
+    color: #595959;
+    margin-bottom: 2px;
+}
+
+.search-field input,
+.search-field select {
+    width: 100%;
+    min-width: 0;
+    height: 22px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #1a1a1a;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.search-field input:focus,
+.search-field select:focus {
+    outline: none;
+}
+
+.search-field input::placeholder {
+    color: #1a1a1a;
+    font-weight: 600;
+    opacity: 1;
+}
+
+.search-field select {
+    cursor: pointer;
+}
+
+/* NÚT TÌM KIẾM */
+
+.search-submit {
+    height: 62px;
+    min-width: 126px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 0 22px;
+    border: none;
+    border-radius: 4px;
+
+    background: #006ce4;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: background 0.15s;
+}
+
+.search-submit:hover {
+    background: #0057b8;
+}
+
+/* =================================
+   NỘI DUNG BÊN DƯỚI
+================================= */
+
+.search-area-content {
+    padding-top: 48px;
+    padding-bottom: 28px;
+}
+
+.business-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #1a1a1a;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.business-checkbox input {
+    width: 18px;
+    height: 18px;
+    accent-color: #006ce4;
+    cursor: pointer;
+}
+
+/* =================================
+   TABLET
+================================= */
+
+@media (max-width: 900px) {
+    .search-hero {
+        height: 350px;
+        padding-top: 40px;
+    }
+
+    .hero-content h1 {
+        font-size: 36px;
+    }
+
+    .hero-content p {
+        font-size: 17px;
+    }
+
+    .search-area {
+        min-height: 260px;
+    }
+
+    .search-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .destination-field {
+        grid-column: 1 / -1;
+    }
+
+    .search-submit {
+        grid-column: 1 / -1;
+    }
+
+    .search-area-content {
+        padding-top: 190px;
+    }
+}
+
+/* =================================
+   ĐIỆN THOẠI
+================================= */
+
+@media (max-width: 550px) {
+    .search-hero {
+        height: 330px;
+        padding-top: 32px;
+    }
+
+    .hero-content h1 {
+        font-size: 28px;
+    }
+
+    .hero-content p {
+        font-size: 15px;
+        line-height: 22px;
+    }
+
+    .search-area {
+        min-height: 390px;
+    }
+
+    .search-form {
+        grid-template-columns: 1fr;
+        top: -30px;
+    }
+
+    .destination-field,
+    .search-submit {
+        grid-column: auto;
+    }
+
+    .search-field {
+        height: 58px;
+    }
+
+    .search-submit {
+        width: 100%;
+        height: 54px;
+        font-size: 16px;
+    }
+
+    .search-area-content {
+        padding-top: 355px;
+    }
+}

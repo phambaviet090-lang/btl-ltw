@@ -1,0 +1,241 @@
+.explore-inspiration {
+    width: 100%;
+    background-color: #ffffff;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.explore-block {
+    padding: 36px 0 12px;
+}
+
+.explore-inspiration .container {
+    max-width: 1110px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+.explore-heading {
+    margin-bottom: 18px;
+}
+
+.explore-heading h2 {
+    margin: 0 0 5px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.3;
+}
+
+.explore-heading p {
+    margin: 0;
+    font-size: 15px;
+    color: #595959;
+    line-height: 1.45;
+}
+
+.carousel-wrap {
+    position: relative;
+}
+
+/* Hàng 6 thẻ Khám phá Việt Nam */
+.vn-destinations-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 80px) / 6);
+    gap: 16px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.vn-destinations-row::-webkit-scrollbar {
+    display: none;
+}
+
+.vn-dest-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.vn-dest-img {
+    width: 100%;
+    height: 132px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f3f4f6;
+    margin-bottom: 10px;
+}
+
+.vn-dest-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.vn-dest-card:hover .vn-dest-img img {
+    transform: scale(1.05);
+}
+
+.vn-dest-card h3 {
+    margin: 0 0 3px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.35;
+}
+
+.vn-dest-card:hover h3 {
+    color: #006ce4;
+}
+
+.vn-dest-card span {
+    display: block;
+    font-size: 13px;
+    color: #595959;
+}
+
+/* Hàng 4 thẻ Chuyến đi biển */
+.beach-cards-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 48px) / 4);
+    gap: 16px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+.beach-cards-row::-webkit-scrollbar {
+    display: none;
+}
+
+.beach-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.beach-card-img {
+    width: 100%;
+    height: 215px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f3f4f6;
+    margin-bottom: 10px;
+}
+
+.beach-card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.beach-card:hover .beach-card-img img {
+    transform: scale(1.04);
+}
+
+.beach-card h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1a1a1a;
+    line-height: 1.35;
+}
+
+.beach-card:hover h3 {
+    color: #006ce4;
+}
+
+.beach-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #595959;
+    line-height: 1.45;
+}
+
+/* Nút tròn trượt trái/phải */
+.carousel-btn {
+    position: absolute;
+    top: 48px;
+    z-index: 3;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #e5e7eb;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    cursor: pointer;
+    transition: background-color 0.15s, transform 0.15s;
+}
+
+.carousel-btn.beach-btn {
+    top: 90px;
+}
+
+.carousel-btn:hover {
+    background: #f5f7fa;
+    transform: scale(1.05);
+}
+
+.carousel-btn.prev {
+    left: -14px;
+}
+
+.carousel-btn.next {
+    right: -14px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .vn-destinations-row {
+        grid-auto-columns: calc((100% - 32px) / 3);
+    }
+
+    .beach-cards-row {
+        grid-auto-columns: calc((100% - 16px) / 2.2);
+    }
+
+    .carousel-btn {
+        display: none;
+    }
+}
+
+/* Điện thoại */
+@media (max-width: 550px) {
+    .explore-block {
+        padding: 28px 0 8px;
+    }
+
+    .explore-heading h2 {
+        font-size: 21px;
+    }
+
+    .vn-destinations-row {
+        grid-auto-columns: 44%;
+        gap: 12px;
+    }
+
+    .vn-dest-img {
+        height: 110px;
+    }
+
+    .beach-cards-row {
+        grid-auto-columns: 74%;
+        gap: 12px;
+    }
+
+    .beach-card-img {
+        height: 175px;
+    }
+}

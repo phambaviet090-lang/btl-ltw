@@ -1,0 +1,112 @@
+.domestic-section {
+  background-color: #ffffff;
+  padding-top: 36px;
+  font-family: inherit;
+}
+
+.domestic-container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Phổ biến với du khách từ Việt Nam */
+.popular-domestic h2 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 18px;
+}
+
+.domestic-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.domestic-tab-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 14px;
+  color: #1a1a1a;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.domestic-tab-btn:hover {
+  background-color: #f5f5f5;
+}
+
+.domestic-tab-btn.active {
+  border-color: #006ce4;
+  background-color: #f0f6fd;
+  color: #006ce4;
+  font-weight: 500;
+}
+
+/* Lưới 5 cột */
+.domestic-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px 20px;
+}
+
+.domestic-link {
+  text-decoration: none;
+  color: #1a1a1a;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.domestic-link:hover {
+  text-decoration: underline;
+  color: #006ce4;
+}
+
+.show-more-btn {
+  margin-top: 18px;
+  background: none;
+  border: none;
+  color: #006ce4;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.show-more-btn:hover {
+  text-decoration: underline;
+}
+
+/* Dải breadcrumb ngang phía dưới */
+.footer-breadcrumbs {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid #e7e7e7;
+  font-size: 12px;
+  color: #595959;
+  line-height: 1.8;
+}
+
+.breadcrumb-row {
+  margin-bottom: 6px;
+}
+
+.footer-breadcrumbs a {
+  color: #595959;
+  text-decoration: none;
+}
+
+.footer-breadcrumbs a:hover {
+  text-decoration: underline;
+  color: #006ce4;
+}
+
+@media (max-width: 900px) {
+  .domestic-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
