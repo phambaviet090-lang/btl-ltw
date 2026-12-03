@@ -1,390 +1,491 @@
-.booking-page {
-    width: 100%;
-    min-height: calc(100vh - 126px);
-    padding: 28px 0 64px;
-    background-color: #f5f7fa;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: #1a1a1a;
+.nestly-book-page {
+  width: 100%;
+  min-height: calc(100vh - 120px);
+  background-color: #f5f7fa;
+  color: #1a1a1a;
+  padding-bottom: 64px;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.booking-page .container {
-    max-width: 1110px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 0 16px;
-    box-sizing: border-box;
+.nestly-book-container {
+  max-width: 1110px;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
 }
 
-.booking-breadcrumb {
-    margin-bottom: 14px;
+/* THANH TIẾN TRÌNH 3 BƯỚC */
+.nestly-stepper-wrap {
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 16px 0;
+  margin-bottom: 24px;
 }
 
-.booking-page-title {
-    margin: 0 0 24px;
-    font-size: 26px;
-    font-weight: 800;
-    color: #1a1a1a;
+.nestly-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.nestly-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.nestly-step-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: #ffffff;
+}
+
+.nestly-step.done,
+.nestly-step.current {
+  color: #111827;
+  font-weight: 700;
+}
+
+.nestly-step.done .nestly-step-circle,
+.nestly-step.current .nestly-step-circle {
+  background: #006ce4;
+  border-color: #006ce4;
+  color: #ffffff;
+}
+
+.nestly-step-line {
+  flex: 1;
+  height: 2px;
+  background: #d1d5db;
+}
+
+.nestly-step-line.active {
+  background: #006ce4;
 }
 
 /* BỐ CỤC 2 CỘT */
-.booking-layout {
-    display: grid;
-    grid-template-columns: 1fr 370px;
-    gap: 24px;
-    align-items: start;
+.nestly-book-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 20px;
+  align-items: start;
 }
 
-.booking-form-column {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
+.nestly-book-sidebar,
+.nestly-book-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.booking-card {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    padding: 22px;
+.nestly-book-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 18px;
 }
 
-.booking-card h2 {
-    margin: 0 0 18px;
-    font-size: 18px;
-    font-weight: 700;
-    color: #1a1a1a;
+/* THẺ TÓM TẮT CHỖ NGHỈ CỘT TRÁI */
+.nestly-stay-summary-card {
+  padding: 0;
+  overflow: hidden;
 }
 
-.booking-grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
+.nestly-book-stay-photo {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
 }
 
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 14px;
+.nestly-book-stay-body {
+  padding: 16px 18px;
 }
 
-.form-group:last-child {
-    margin-bottom: 0;
+.nestly-book-stars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #febb02;
+  margin-bottom: 6px;
 }
 
-.form-group label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #333333;
+.nestly-book-type-tag {
+  margin-left: 6px;
+  background: #eef5ff;
+  color: #003b95;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
 }
 
-.form-group input,
-.form-group select,
-.form-group textarea {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: 14px;
-    color: #1a1a1a;
-    background: #ffffff;
-    box-sizing: border-box;
+.nestly-book-stay-title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #111827;
 }
 
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-    outline: none;
-    border-color: #006ce4;
-    box-shadow: 0 0 0 3px rgba(0, 108, 228, 0.12);
+.nestly-book-stay-addr {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #4b5563;
 }
 
-/* PHƯƠNG THỨC THANH TOÁN */
-.payment-options {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.nestly-book-stay-addr svg {
+  color: #006ce4;
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
-.payment-option {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px;
-    border: 1px solid #dce5f1;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: 0.2s;
+.nestly-book-loc-rating {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #008009;
 }
 
-.payment-option:hover {
-    background: #f8fbff;
-    border-color: #006ce4;
+.nestly-book-score-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #4b5563;
+  margin-bottom: 12px;
 }
 
-.payment-option input {
-    margin-top: 3px;
-    accent-color: #006ce4;
+.nestly-book-score-badge {
+  background: #003b95;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 4px 7px;
+  border-radius: 5px 5px 5px 0;
 }
 
-.payment-option strong {
-    display: block;
-    font-size: 14px;
-    margin-bottom: 2px;
+.nestly-book-perks-mini {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f0f2f5;
+  font-size: 12px;
+  color: #374151;
 }
 
-.payment-option span {
-    font-size: 12px;
-    color: #595959;
+.nestly-book-perks-mini span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
-.confirm-booking-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    height: 48px;
-    border: none;
-    border-radius: 8px;
-    background: #006ce4;
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s;
+/* CHI TIẾT ĐẶT PHÒNG CỘT TRÁI */
+.nestly-card-heading {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111827;
 }
 
-.confirm-booking-btn:hover {
-    background: #0055b8;
+.nestly-checkinout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-/* CỘT TÓM TẮT BÊN PHẢI */
-.summary-card {
-    background: #ffffff;
-    border: 1px solid #dce5f1;
-    border-radius: 10px;
-    padding: 20px;
-    position: sticky;
-    top: 20px;
+.nestly-checkinout-col.divider {
+  border-left: 1px solid #e5e7eb;
+  padding-left: 12px;
 }
 
-.summary-stay-header {
-    display: flex;
-    gap: 12px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #eeeeee;
+.nestly-label-muted {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 3px;
 }
 
-.summary-stay-header img {
-    width: 84px;
-    height: 84px;
-    border-radius: 8px;
-    object-fit: cover;
-    flex-shrink: 0;
+.nestly-checkinout-col strong {
+  display: block;
+  font-size: 13px;
+  color: #111827;
+  margin-bottom: 2px;
 }
 
-.summary-type {
-    display: inline-block;
-    background: #eef5ff;
-    color: #003b95;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: 700;
-    margin-bottom: 4px;
+.nestly-checkinout-col small {
+  font-size: 11px;
+  color: #6b7280;
 }
 
-.summary-stay-header h3 {
-    margin: 0 0 4px;
-    font-size: 16px;
-    font-weight: 700;
+.nestly-urgency-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #b45309;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 14px;
 }
 
-.summary-stay-header p {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin: 0;
-    font-size: 12px;
-    color: #595959;
+.nestly-selected-room-box {
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
 }
 
-.summary-details {
-    padding: 16px 0;
-    border-bottom: 1px solid #eeeeee;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+.nestly-selected-room-box strong {
+  display: block;
+  font-size: 13px;
+  color: #111827;
+  margin-bottom: 6px;
 }
 
-.summary-info-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
+.nestly-change-selection {
+  font-size: 12px;
+  font-weight: 600;
+  color: #006ce4;
+  text-decoration: none;
 }
 
-.summary-info-item svg {
-    color: #006ce4;
-    margin-top: 2px;
-    flex-shrink: 0;
+.nestly-change-selection:hover {
+  text-decoration: underline;
 }
 
-.summary-info-item span {
-    display: block;
-    font-size: 12px;
-    color: #595959;
+/* TÓM TẮT GIÁ */
+.nestly-price-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: #374151;
+  margin-bottom: 14px;
 }
 
-.summary-info-item strong {
-    font-size: 13px;
-    color: #1a1a1a;
+.nestly-price-lines > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.summary-price-list {
-    padding: 16px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.nestly-price-total-box {
+  background: #ebf3ff;
+  margin: 0 -18px -18px;
+  padding: 16px 18px;
+  border-top: 1px solid #dbeafe;
+  border-radius: 0 0 8px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.summary-price-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 13px;
-    color: #474747;
+.nestly-price-total-box strong {
+  display: block;
+  font-size: 18px;
+  color: #111827;
 }
 
-.summary-price-row.total {
-    padding-top: 12px;
-    border-top: 1px solid #eeeeee;
-    font-size: 16px;
-    color: #003b95;
+.nestly-price-total-box small {
+  font-size: 11px;
+  color: #4b5563;
 }
 
-.summary-guarantee {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    background: #f0fdf4;
-    border-radius: 6px;
-    color: #166534;
-    font-size: 12px;
-    font-weight: 600;
+.nestly-total-amount {
+  font-size: 22px !important;
+  color: #003b95 !important;
 }
 
-/* MÀN HÌNH XÁC NHẬN THÀNH CÔNG */
-.booking-success-card {
-    max-width: 560px;
-    margin: 24px auto;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 36px 28px;
-    text-align: center;
+/* CỘT PHẢI: BANNER ĐĂNG NHẬP & FORM */
+.nestly-signin-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #1f2937;
 }
 
-.success-icon {
-    color: #16a34a;
-    margin-bottom: 12px;
+.nestly-signin-banner svg {
+  color: #006ce4;
+  flex-shrink: 0;
 }
 
-.booking-success-card h1 {
-    margin: 0 0 8px;
-    font-size: 24px;
-    font-weight: 800;
+.nestly-signin-banner a {
+  color: #006ce4;
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.booking-success-card > p {
-    margin: 0 0 22px;
-    font-size: 14px;
-    color: #595959;
-    line-height: 1.5;
+.nestly-signin-banner a:hover {
+  text-decoration: underline;
 }
 
-.booking-receipt {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 24px;
-    text-align: left;
+.nestly-guest-form h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #111827;
 }
 
-.receipt-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 0;
-    font-size: 13px;
-    border-bottom: 1px dashed #cbd5e1;
+.nestly-required-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  font-size: 13px;
 }
 
-.receipt-row:last-child {
-    border-bottom: none;
+.nestly-required-notice svg {
+  color: #374151;
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
-.receipt-row.total {
-    padding-top: 12px;
-    font-size: 16px;
-    color: #003b95;
+.nestly-required-notice p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #4b5563;
 }
 
-.success-actions {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
+.req {
+  color: #dc2626;
 }
 
-.booking-primary-btn,
-.booking-secondary-btn {
-    padding: 10px 20px;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    text-decoration: none;
+.nestly-form-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-bottom: 14px;
 }
 
-.booking-primary-btn {
-    border: none;
-    background: #006ce4;
-    color: #ffffff;
+.nestly-form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
 }
 
-.booking-secondary-btn {
-    border: 1px solid #dce5f1;
-    background: #ffffff;
-    color: #1a1a1a;
+.nestly-input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16px;
 }
 
-.booking-empty-box {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    padding: 48px 24px;
-    text-align: center;
+.nestly-input-group.half {
+  max-width: 360px;
 }
 
-/* RESPONSIVE */
-@media (max-width: 900px) {
-    .booking-layout {
-        grid-template-columns: 1fr;
-    }
-
-    .summary-card {
-        position: static;
-    }
+.nestly-input-group label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 6px;
 }
 
-@media (max-width: 600px) {
-    .booking-grid-2 {
-        grid-template-columns: 1fr;
-    }
+.nestly-input-group input,
+.nestly-input-group select,
+.nestly-input-group textarea {
+  padding: 9px 12px;
+  border: 1px solid #9ca3af;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #111827;
+  background: #ffffff;
+}
 
-    .success-actions {
-        flex-direction: column;
-    }
+.nestly-input-group input:focus,
+.nestly-input-group select:focus,
+.nestly-input-group textarea:focus {
+  outline: none;
+  border-color: #006ce4;
+  box-shadow: 0 0 0 3px rgba(0, 108, 228, 0.15);
+}
+
+.nestly-input-group small {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.nestly-phone-row {
+  display: grid;
+  grid-template-columns: 105px 1fr;
+  gap: 8px;
+}
+
+.nestly-submit-bar {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.nestly-secure-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #008009;
+}
+
+.nestly-next-step-btn {
+  height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 6px;
+  background: #006ce4;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.nestly-next-step-btn:hover {
+  background: #0057b8;
+}
+
+@media (max-width: 880px) {
+  .nestly-book-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .nestly-form-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .nestly-input-group.half {
+    max-width: 100%;
+  }
 }

@@ -11,6 +11,7 @@ import ExploreInspiration from './components/ExploreInspiration/ExploreInspirati
 import PopularStays from './components/PopularStays/PopularStays';
 import DomesticPopular from './components/DomesticPopular/DomesticPopular';
 import SearchPage from './pages/SearchPage/SearchPage';
+import ActivitiesPage from './pages/ActivitiesPage/ActivitiesPage';
 import DetailPage from './pages/Detail/DetailPage';
 import BookingPage from './pages/Booking/BookingPage';
 import LoginPage from './pages/Login/LoginPage';
@@ -41,6 +42,8 @@ function App() {
             <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/search" element={<SearchPage />} />
+                <Route path="/activities" element={<ActivitiesPage />} />
+                <Route path="/favorites" element={<ActivitiesPage />} />
                 <Route path="/stay/:id" element={<DetailPage />} />
                 <Route path="/booking/:id" element={<BookingPage />} />
                 <Route path="/login" element={<LoginPage />} />

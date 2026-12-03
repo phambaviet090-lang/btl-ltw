@@ -59,19 +59,73 @@
 /* BỐ CỤC 2 CỘT */
 .search-page-layout {
     display: grid;
-    grid-template-columns: 270px 1fr;
+    grid-template-columns: 280px 1fr;
     gap: 24px;
     align-items: start;
 }
 
-/* SIDEBAR BỘ LỌC */
+/* SIDEBAR BẢN ĐỒ + BỘ LỌC (KHÔNG CÓ THANH CUỘN RIÊNG) */
 .search-sidebar {
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 10px;
-    padding: 20px;
-    position: sticky;
-    top: 20px;
+    padding: 18px;
+    position: static;
+}
+
+.sidebar-map-box {
+    margin: -18px -18px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    overflow: hidden;
+    border-radius: 10px 10px 0 0;
+}
+
+.sidebar-map-frame {
+    position: relative;
+    width: 100%;
+    height: 155px;
+    background: #e5e7eb;
+}
+
+.sidebar-map-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+.show-on-map-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #006ce4;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 59, 149, 0.35);
+    transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.show-on-map-btn:hover {
+    background: #0057b8;
+    transform: translate(-50%, calc(-50% - 1px));
+}
+
+.filter-heading-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
 }
 
 .filter-heading {
@@ -84,44 +138,126 @@
 .filter-heading h3 {
     margin: 0;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 800;
 }
 
-.reset-filter-btn {
-    display: flex;
+.reset-filter-link {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 7px;
-    width: 100%;
-    margin-top: 14px;
-    padding: 9px;
-    border: 1px solid #dce5f1;
-    border-radius: 5px;
-    background: #ffffff;
+    gap: 4px;
+    border: none;
+    background: transparent;
     color: #006ce4;
+    font-family: inherit;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: 0.2s;
+    padding: 4px 6px;
+    border-radius: 4px;
 }
 
-.reset-filter-btn:hover {
+.reset-filter-link:hover {
     background: #eef5ff;
 }
 
 .filter-group {
-    margin-top: 20px;
-    padding-top: 18px;
+    margin-top: 16px;
+    padding-top: 16px;
     border-top: 1px solid #eeeeee;
 }
 
 .filter-group h4 {
-    margin: 0 0 12px;
+    margin: 0 0 10px;
     font-size: 14px;
     font-weight: 700;
     color: #1a1a1a;
 }
 
+/* THANH KÉO NGÂN SÁCH 2 ĐẦU GIỐNG BOOKING.COM */
+.budget-range-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 12px;
+}
+
+.budget-histogram {
+    height: 44px;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    padding: 0 4px;
+    margin-bottom: -2px;
+}
+
+.histogram-bar {
+    flex: 1;
+    background: #e5e7eb;
+    border-radius: 2px 2px 0 0;
+    transition: background 0.15s ease;
+}
+
+.histogram-bar.active {
+    background: #8fbcf5;
+}
+
+.dual-range-slider {
+    position: relative;
+    height: 26px;
+    display: flex;
+    align-items: center;
+}
+
+.slider-track {
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    background: #d1d5db;
+    border-radius: 999px;
+}
+
+.slider-range {
+    position: absolute;
+    height: 4px;
+    background: #006ce4;
+    border-radius: 999px;
+}
+
+.dual-range-slider input[type='range'] {
+    position: absolute;
+    width: 100%;
+    margin: 0;
+    background: none;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.dual-range-slider input[type='range']::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #006ce4;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.dual-range-slider input[type='range']::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #006ce4;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* CHECKBOX & RADIO TIÊU CHÍ */
 .filter-option {
     display: flex;
     align-items: center;
@@ -130,6 +266,14 @@
     font-size: 13px;
     color: #333333;
     cursor: pointer;
+}
+
+.filter-option.align-top {
+    align-items: flex-start;
+}
+
+.filter-option.align-top input {
+    margin-top: 2px;
 }
 
 .filter-option:last-child {
@@ -141,6 +285,19 @@
     height: 16px;
     accent-color: #006ce4;
     cursor: pointer;
+    flex-shrink: 0;
+}
+
+.filter-text-stack {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.35;
+}
+
+.filter-text-stack small {
+    font-size: 11.5px;
+    color: #6b7280;
+    margin-top: 2px;
 }
 
 .star-filter {
@@ -443,14 +600,102 @@
     background: #0057bd;
 }
 
+/* MODAL BẢN ĐỒ LỚN */
+.map-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 999;
+}
+
+.map-modal-card {
+    width: 100%;
+    max-width: 960px;
+    background: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.map-modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.map-modal-header h3 {
+    margin: 0 0 2px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #1a1a1a;
+}
+
+.map-modal-header span {
+    font-size: 12.5px;
+    color: #6b7280;
+}
+
+.map-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.map-external-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: #eef5ff;
+    color: #006ce4;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.map-external-link:hover {
+    background: #dbeafe;
+}
+
+.map-close-btn {
+    padding: 7px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1a1a1a;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.map-close-btn:hover {
+    background: #f3f4f6;
+}
+
+.map-modal-body {
+    height: 480px;
+}
+
+.map-modal-body iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
 /* RESPONSIVE */
 @media (max-width: 900px) {
     .search-page-layout {
         grid-template-columns: 1fr;
-    }
-
-    .search-sidebar {
-        position: static;
     }
 
     .search-results .stay-card {
@@ -462,3 +707,37 @@
         border-left: none;
         border-top: 1px solid #eeeeee;
         flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+    }
+
+    .view-stay-btn {
+        width: auto;
+        padding: 0 18px;
+    }
+}
+
+@media (max-width: 600px) {
+    .results-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .search-results .stay-card {
+        grid-template-columns: 1fr;
+    }
+
+    .search-results .stay-image {
+        height: 200px;
+    }
+
+    .search-results .stay-price {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .view-stay-btn {
+        width: 100%;
+    }
+}

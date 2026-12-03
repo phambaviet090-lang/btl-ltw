@@ -1,194 +1,240 @@
 import './ProfilePage.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import { logout } from '../../redux/slices/authSlice';
 import {
-    UserRound,
-    Mail,
-    Phone,
-    Shield,
-    CalendarCheck,
-    LogOut,
-    Save,
-    LayoutDashboard
+  UserRound,
+  Mail,
+  Phone,
+  Shield,
+  CalendarCheck,
+  Compass,
+  Building2,
+  LogOut,
+  CheckCircle2,
+  LayoutDashboard,
+  MapPin,
 } from 'lucide-react';
 
 function ProfilePage() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-    const [user, setUser] = useState(() =>
-        JSON.parse(localStorage.getItem('nestly_user') || 'null')
-    );
-    const [fullName, setFullName] = useState(user?.fullName || '');
-    const [phone, setPhone] = useState(user?.phone || '');
-    const [savedMessage, setSavedMessage] = useState('');
+  const currentUser = useSelector((state) => state.auth?.currentUser || null);
+  const bookings = useSelector((state) => state.bookings?.list || []);
 
-    if (!user) {
-        return (
-            <main className="profile-page">
-                <div className="container">
-                    <div className="profile-guest-box">
-                        <UserRound size={44} />
-                        <h2>Bạn chưa đăng nhập</h2>
-                        <p>Vui lòng đăng nhập để xem thông tin tài khoản và quản lý đặt phòng.</p>
-                        <div className="guest-actions">
-                            <Link to="/login" className="profile-primary-btn">
-                                Đăng nhập ngay
-                            </Link>
-                            <Link to="/register" className="profile-secondary-btn">
-                                Tạo tài khoản
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </main>
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('Hà Nội');
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    if (currentUser) {
+      let savedExtra = {};
+      try {
+        savedExtra = JSON.parse(
+          localStorage.getItem(`nestly_profile_${currentUser.email}`) || '{}'
         );
+      } catch {
+        savedExtra = {};
+      }
+      setFullName(savedExtra.fullName || currentUser.fullName || currentUser.name || '');
+      setPhone(savedExtra.phone || currentUser.phone || '');
+      setCity(savedExtra.city || 'Hà Nội');
     }
+  }, [currentUser]);
 
-    const handleUpdateProfile = (e) => {
-        e.preventDefault();
-        if (!fullName.trim()) {
-            alert('Họ và tên không được để trống!');
-            return;
-        }
-
-        const updatedUser = {
-            ...user,
-            fullName: fullName.trim(),
-            phone: phone.trim()
-        };
-
-        localStorage.setItem('nestly_user', JSON.stringify(updatedUser));
-        setUser(updatedUser);
-        window.dispatchEvent(new Event('nestly-auth-change'));
-        setSavedMessage('Đã cập nhật thông tin tài khoản!');
-        setTimeout(() => setSavedMessage(''), 3000);
-    };
-
-    const handleLogout = () => {
-        localStorage.removeItem('nestly_user');
-        window.dispatchEvent(new Event('nestly-auth-change'));
-        navigate('/login');
-    };
-
+  if (!currentUser) {
     return (
-        <main className="profile-page">
-            <div className="container">
-                <div className="profile-layout">
-                    {/* SIDEBAR TÀI KHOẢN */}
-                    <aside className="profile-sidebar">
-                        <div className="profile-avatar-box">
-                            <div className="avatar-circle">
-                                {user.fullName.charAt(0).toUpperCase()}
-                            </div>
-                            <h3>{user.fullName}</h3>
-                            <span className="role-badge">
-                                {user.role === 'admin' ? 'Quản trị viên' : 'Thành viên Nestly'}
-                            </span>
-                        </div>
-
-                        <nav className="profile-menu">
-                            <Link to="/profile" className="profile-menu-item active">
-                                <UserRound size={17} />
-                                <span>Thông tin cá nhân</span>
-                            </Link>
-
-                            <Link to="/my-bookings" className="profile-menu-item">
-                                <CalendarCheck size={17} />
-                                <span>Đơn đặt phòng của tôi</span>
-                            </Link>
-
-                            {user.role === 'admin' && (
-                                <Link to="/admin" className="profile-menu-item">
-                                    <LayoutDashboard size={17} />
-                                    <span>Trang quản trị Admin</span>
-                                </Link>
-                            )}
-
-                            <button
-                                type="button"
-                                className="profile-menu-item logout"
-                                onClick={handleLogout}
-                            >
-                                <LogOut size={17} />
-                                <span>Đăng xuất</span>
-                            </button>
-                        </nav>
-                    </aside>
-
-                    {/* NỘI DUNG CẬP NHẬT THÔNG TIN */}
-                    <section className="profile-content-card">
-                        <h1>Thông tin cá nhân</h1>
-                        <p className="profile-desc">
-                            Cập nhật thông tin liên hệ để quá trình đặt phòng diễn ra nhanh chóng hơn.
-                        </p>
-
-                        {savedMessage && (
-                            <div className="profile-success-msg">{savedMessage}</div>
-                        )}
-
-                        <form className="profile-form" onSubmit={handleUpdateProfile}>
-                            <div className="profile-field">
-                                <label htmlFor="profile-name">Họ và tên</label>
-                                <div className="profile-input-wrap">
-                                    <UserRound size={17} />
-                                    <input
-                                        id="profile-name"
-                                        type="text"
-                                        value={fullName}
-                                        onChange={(e) => setFullName(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="profile-field">
-                                <label htmlFor="profile-email">Email đăng nhập</label>
-                                <div className="profile-input-wrap disabled">
-                                    <Mail size={17} />
-                                    <input
-                                        id="profile-email"
-                                        type="email"
-                                        value={user.email}
-                                        disabled
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="profile-field">
-                                <label htmlFor="profile-phone">Số điện thoại</label>
-                                <div className="profile-input-wrap">
-                                    <Phone size={17} />
-                                    <input
-                                        id="profile-phone"
-                                        type="tel"
-                                        placeholder="Thêm số điện thoại liên hệ"
-                                        value={phone}
-                                        onChange={(e) => setPhone(e.target.value)}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="profile-field">
-                                <label>Vai trò hệ thống</label>
-                                <div className="profile-input-wrap disabled">
-                                    <Shield size={17} />
-                                    <input
-                                        type="text"
-                                        value={user.role === 'admin' ? 'Admin (Quản trị viên)' : 'User (Khách hàng)'}
-                                        disabled
-                                    />
-                                </div>
-                            </div>
-
-                            <button type="submit" className="save-profile-btn">
-                                <Save size={17} />
-                                <span>Lưu thay đổi</span>
-                            </button>
-                        </form>
-                    </section>
-                </div>
+      <main className="nestly-profile-page">
+        <div className="nestly-profile-container">
+          <div className="nestly-profile-guest-box">
+            <UserRound size={36} />
+            <h2>Bạn chưa đăng nhập tài khoản Nestly</h2>
+            <p>
+              Đăng nhập để xem thông tin cá nhân, theo dõi đơn đặt phòng và quản
+              lý hành trình của bạn.
+            </p>
+            <div className="nestly-profile-guest-actions">
+              <Link to="/login" className="nestly-btn-primary">
+                Đăng nhập ngay
+              </Link>
+              <Link to="/register" className="nestly-btn-outline">
+                Tạo tài khoản mới
+              </Link>
             </div>
-        </main>
+          </div>
+        </div>
+      </main>
     );
+  }
+
+  const handleSaveProfile = (e) => {
+    e.preventDefault();
+    localStorage.setItem(
+      `nestly_profile_${currentUser.email}`,
+      JSON.stringify({
+        fullName: fullName.trim(),
+        phone: phone.trim(),
+        city: city.trim(),
+      })
+    );
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 2500);
+  };
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate('/login');
+  };
+
+  return (
+    <main className="nestly-profile-page">
+      <div className="nestly-profile-container">
+        <div className="nestly-profile-layout">
+          <aside className="nestly-profile-sidebar">
+            <div className="nestly-profile-avatar">
+              {(fullName || currentUser.email || 'N')[0].toUpperCase()}
+            </div>
+            <h2>{fullName || 'Khách hàng Nestly'}</h2>
+            <span className="nestly-profile-role-badge">{currentUser.email}</span>
+
+            <div className="nestly-profile-stats">
+              <div>
+                <strong>{bookings.length}</strong>
+                <span>Đơn đặt phòng</span>
+              </div>
+              <div>
+                <strong>
+                  {bookings.filter((b) => b.status !== 'cancelled').length}
+                </strong>
+                <span>Chuyến đi sắp tới</span>
+              </div>
+            </div>
+
+            <div className="nestly-profile-links">
+              <Link to="/my-bookings">
+                <CalendarCheck size={17} />
+                <span>Đơn đặt phòng của tôi</span>
+              </Link>
+
+              <Link to="/search">
+                <Building2 size={17} />
+                <span>Khám phá chỗ nghỉ</span>
+              </Link>
+
+              <Link to="/activities">
+                <Compass size={17} />
+                <span>Hoạt động &amp; trải nghiệm</span>
+              </Link>
+
+              {currentUser.role === 'admin' && (
+                <Link to="/admin" className="admin-shortcut">
+                  <LayoutDashboard size={17} />
+                  <span>Bảng điều khiển quản lý</span>
+                </Link>
+              )}
+
+              <button
+                type="button"
+                className="nestly-profile-logout"
+                onClick={handleLogout}
+              >
+                <LogOut size={17} />
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          </aside>
+
+          <section className="nestly-profile-main">
+            <div className="nestly-profile-card">
+              <div className="nestly-profile-card-head">
+                <div>
+                  <h1>Thông tin cá nhân</h1>
+                  <p>Cập nhật thông tin liên hệ để đặt phòng nhanh hơn trên Nestly.</p>
+                </div>
+                <span className="nestly-verified-chip">
+                  <Shield size={15} />
+                  <span>Đã xác thực</span>
+                </span>
+              </div>
+
+              {savedNotice && (
+                <div className="nestly-profile-saved">
+                  <CheckCircle2 size={17} />
+                  <span>Đã lưu thông tin hồ sơ của bạn!</span>
+                </div>
+              )}
+
+              <form className="nestly-profile-form" onSubmit={handleSaveProfile}>
+                <div className="nestly-profile-grid">
+                  <div className="nestly-profile-field">
+                    <label htmlFor="prof-name">Họ và tên</label>
+                    <div className="nestly-profile-input">
+                      <UserRound size={16} />
+                      <input
+                        id="prof-name"
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="nestly-profile-field">
+                    <label htmlFor="prof-email">Email đăng nhập</label>
+                    <div className="nestly-profile-input disabled">
+                      <Mail size={16} />
+                      <input
+                        id="prof-email"
+                        type="email"
+                        value={currentUser.email || ''}
+                        disabled
+                      />
+                    </div>
+                  </div>
+
+                  <div className="nestly-profile-field">
+                    <label htmlFor="prof-phone">Số điện thoại</label>
+                    <div className="nestly-profile-input">
+                      <Phone size={16} />
+                      <input
+                        id="prof-phone"
+                        type="tel"
+                        placeholder="Nhập số điện thoại liên hệ"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="nestly-profile-field">
+                    <label htmlFor="prof-city">Tỉnh / Thành phố</label>
+                    <div className="nestly-profile-input">
+                      <MapPin size={16} />
+                      <input
+                        id="prof-city"
+                        type="text"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="nestly-profile-actions">
+                  <button type="submit" className="nestly-btn-primary">
+                    Lưu thay đổi
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
 }
 
 export default ProfilePage;

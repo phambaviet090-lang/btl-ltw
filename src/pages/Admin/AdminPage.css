@@ -1,314 +1,308 @@
-.admin-page {
-    width: 100%;
-    min-height: calc(100vh - 126px);
-    padding: 32px 0 64px;
-    background-color: #f5f7fa;
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: #1a1a1a;
+.nestly-admin-page {
+  min-height: calc(100vh - 140px);
+  padding: 28px 0 64px;
+  background: #f5f7fa;
+  color: #111827;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.admin-page .container {
-    max-width: 1110px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 0 16px;
-    box-sizing: border-box;
+.nestly-admin-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
 }
 
-.admin-header {
-    margin-bottom: 24px;
+.nestly-admin-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
-.admin-header h1 {
-    margin: 0 0 6px;
-    font-size: 26px;
-    font-weight: 800;
+.nestly-admin-top h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 800;
 }
 
-.admin-header p {
-    margin: 0;
-    font-size: 14px;
-    color: #595959;
+.nestly-admin-top p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #6b7280;
+}
+
+.nestly-admin-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #006ce4;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nestly-admin-add-btn:hover {
+  background: #0057b8;
 }
 
 /* THỐNG KÊ */
-.admin-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
-    margin-bottom: 24px;
+.nestly-admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
-.stat-card {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    padding: 18px;
+.admin-stat-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
-.stat-card svg {
-    color: #006ce4;
-    flex-shrink: 0;
+.admin-stat-card svg {
+  color: #006ce4;
+  background: #eef5ff;
+  padding: 10px;
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  box-sizing: border-box;
 }
 
-.stat-card span {
-    display: block;
-    font-size: 12px;
-    color: #595959;
-    margin-bottom: 3px;
+.admin-stat-card span {
+  display: block;
+  font-size: 12.5px;
+  color: #6b7280;
+  margin-bottom: 2px;
 }
 
-.stat-card strong {
-    font-size: 20px;
-    font-weight: 800;
-    color: #1a1a1a;
+.admin-stat-card strong {
+  font-size: 21px;
+  font-weight: 800;
+  color: #111827;
 }
 
-/* TABS */
-.admin-tabs {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 18px;
-    flex-wrap: wrap;
+/* FORM THÊM MỚI */
+.nestly-admin-create-form {
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 22px;
 }
 
-.admin-tabs button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border: 1px solid #dce5f1;
-    border-radius: 8px;
-    background: #ffffff;
-    color: #333333;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
+.nestly-admin-create-form h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 800;
 }
 
-.admin-tabs button.active {
-    background: #003b95;
-    border-color: #003b95;
-    color: #ffffff;
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
 }
 
-/* PANEL */
-.admin-panel {
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 22px;
+.admin-form-grid input,
+.admin-form-grid select {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13.5px;
 }
 
-.panel-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
-    flex-wrap: wrap;
+.admin-form-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
 }
 
-.panel-top h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 700;
+.nestly-admin-save-btn {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #008009;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.admin-primary-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 16px;
-    border: none;
-    border-radius: 6px;
-    background: #006ce4;
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
+/* TOOLBAR & BẢNG */
+.nestly-admin-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
-.admin-primary-btn:hover {
-    background: #0055b8;
+.nestly-admin-tabs {
+  display: flex;
+  gap: 8px;
 }
 
-/* FORM THÊM NHANH */
-.admin-add-form {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    padding: 16px;
-    margin-bottom: 20px;
-    background: #f8fafc;
-    border: 1px solid #dce5f1;
-    border-radius: 8px;
+.nestly-admin-tabs button {
+  padding: 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #374151;
+  cursor: pointer;
 }
 
-.admin-add-form input,
-.admin-add-form select {
-    padding: 9px 12px;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-family: inherit;
-    font-size: 13px;
+.nestly-admin-tabs button.active {
+  background: #003b95;
+  border-color: #003b95;
+  color: #ffffff;
 }
 
-.admin-save-btn {
-    border: none;
-    border-radius: 6px;
-    background: #16a34a;
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
+.nestly-admin-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 0 12px;
+  height: 38px;
+  min-width: 260px;
 }
 
-/* TABLE */
-.admin-table-wrap {
-    overflow-x: auto;
+.nestly-admin-search input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
 }
 
-.admin-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
+.nestly-admin-table-wrap {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  overflow-x: auto;
 }
 
-.admin-table th,
-.admin-table td {
-    padding: 12px 14px;
-    text-align: left;
-    border-bottom: 1px solid #eeeeee;
+.nestly-admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
 }
 
-.admin-table th {
-    background: #f8fafc;
-    font-weight: 700;
-    color: #474747;
+.nestly-admin-table th,
+.nestly-admin-table td {
+  padding: 13px 16px;
+  text-align: left;
+  border-bottom: 1px solid #f1f5f9;
 }
 
-.stay-cell {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.nestly-admin-table th {
+  background: #f8fafc;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #475569;
 }
 
-.stay-cell img {
-    width: 44px;
-    height: 44px;
-    border-radius: 6px;
-    object-fit: cover;
+.admin-stay-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.admin-badge {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 700;
+.admin-stay-cell img {
+  width: 54px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 6px;
 }
 
-.admin-badge.confirmed,
-.admin-badge.user {
-    background: #f0fdf4;
-    color: #166534;
+.admin-type-pill {
+  background: #eef5ff;
+  color: #003b95;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.admin-badge.cancelled {
-    background: #fef2f2;
-    color: #dc2626;
+.admin-loc-text,
+.admin-star-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.admin-badge.admin {
-    background: #eef5ff;
-    color: #003b95;
+.admin-star-text svg {
+  color: #febb02;
 }
 
-.row-actions {
-    display: flex;
-    gap: 6px;
+.admin-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fff5f5;
+  color: #dc2626;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.icon-delete-btn,
-.icon-confirm-btn {
-    width: 30px;
-    height: 30px;
-    border: 1px solid #e5e7eb;
-    border-radius: 6px;
-    background: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
+.admin-status-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.icon-delete-btn {
-    color: #dc2626;
+.admin-status-badge.confirmed {
+  background: #e6f4ea;
+  color: #008009;
 }
 
-.icon-delete-btn:hover {
-    background: #fef2f2;
+.admin-status-badge.cancelled {
+  background: #fef2f2;
+  color: #dc2626;
 }
 
-.icon-confirm-btn {
-    color: #16a34a;
+.nestly-admin-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
 }
 
-.icon-confirm-btn:hover {
-    background: #f0fdf4;
-}
+@media (max-width: 820px) {
+  .nestly-admin-stats,
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
 
-.admin-empty-text {
-    text-align: center;
-    color: #595959;
-    padding: 24px 0;
-    font-size: 14px;
-}
-
-/* DENIED */
-.admin-denied-box {
-    max-width: 480px;
-    margin: 36px auto;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 40px 24px;
-    text-align: center;
-}
-
-.admin-denied-box svg {
-    color: #dc2626;
-    margin-bottom: 12px;
-}
-
-.admin-denied-box p {
-    margin: 0 0 20px;
-    font-size: 14px;
-    color: #595959;
-    line-height: 1.5;
-}
-
-@media (max-width: 900px) {
-    .admin-stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .admin-add-form {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 550px) {
-    .admin-stats-grid {
-        grid-template-columns: 1fr;
-    }
+  .nestly-admin-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

@@ -6,7 +6,7 @@ import {
     House,
     BedDouble,
     Building2,
-    Heart,
+    FerrisWheel,
     CircleHelp,
     UserRound,
     CalendarCheck,
@@ -107,11 +107,15 @@ function Header() {
                     </Link>
 
                     <Link
-                        to="/favorites"
-                        className={`nav-item ${location.pathname === '/favorites' ? 'active' : ''}`}
+                        to="/activities"
+                        className={`nav-item ${
+                            location.pathname === '/activities' || location.pathname === '/favorites'
+                                ? 'active'
+                                : ''
+                        }`}
                     >
-                        <Heart size={19} />
-                        <span>Yêu thích</span>
+                        <FerrisWheel size={19} />
+                        <span>Hoạt động</span>
                     </Link>
 
                     <Link

@@ -1,429 +1,474 @@
 import './BookingPage.css';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
-import {
-    ArrowLeft,
-    MapPin,
-    CalendarDays,
-    Users,
-    CheckCircle2,
-    ShieldCheck,
-    CreditCard
-} from 'lucide-react';
+import { useSelector, useDispatch } from 'react-redux';
+import { addBooking } from '../../redux/slices/bookingSlice';
 import { staysData } from '../../data/staysData';
+import {
+  Check,
+  UserCircle2,
+  Info,
+  Star,
+  MapPin,
+  Wifi,
+  Car,
+  AlertCircle,
+  Lock,
+  ChevronRight,
+} from 'lucide-react';
+
+function getTodayString(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().split('T')[0];
+}
+
+function calculateNights(checkIn, checkOut) {
+  if (!checkIn || !checkOut) return 1;
+  const start = new Date(`${checkIn}T00:00:00`);
+  const end = new Date(`${checkOut}T00:00:00`);
+  const diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
+  return diff > 0 ? diff : 1;
+}
+
+function formatVietnameseDate(dateStr) {
+  if (!dateStr) return 'Chưa chọn ngày';
+  const date = new Date(`${dateStr}T00:00:00`);
+  const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  const dayName = days[date.getDay()];
+  const day = date.getDate();
+  const month = date.getMonth() + 1;
+  const year = date.getFullYear();
+  return `${dayName}, ${day} tháng ${month} ${year}`;
+}
+
+function splitFullName(fullName = '') {
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length <= 1) {
+    return { lastName: parts[0] || '', firstName: '' };
+  }
+  return {
+    lastName: parts[0],
+    firstName: parts.slice(1).join(' '),
+  };
+}
 
 function BookingPage() {
-    const { id } = useParams();
-    const location = useLocation();
-    const navigate = useNavigate();
+  const { id } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-    const params = new URLSearchParams(location.search);
-    const stay = staysData.find((item) => item.id === Number(id));
+  const params = new URLSearchParams(location.search);
+  const roomsCount = Math.max(1, Number(params.get('rooms')) || 1);
+  const roomLabel = params.get('roomLabel') || `${roomsCount} × Phòng Tiêu Chuẩn`;
+  const customNightlyRate = Number(params.get('nightlyRate')) || 0;
+  const paramCheckIn = params.get('checkIn') || getTodayString(2);
+  const paramCheckOut = params.get('checkOut') || getTodayString(3);
 
-    const today = new Date().toISOString().split('T')[0];
+  const stays = useSelector((state) =>
+    state.homestays?.list?.length ? state.homestays.list : staysData
+  );
+  const currentUser = useSelector((state) => state.auth?.currentUser || null);
 
-    const [checkIn, setCheckIn] = useState(params.get('checkIn') || '');
-    const [checkOut, setCheckOut] = useState(params.get('checkOut') || '');
-    const [guests, setGuests] = useState(Number(params.get('guests')) || 2);
-    const [rooms, setRooms] = useState(1);
+  const stay = useMemo(() => {
+    return stays.find((item) => String(item.id) === String(id)) || stays[0] || null;
+  }, [stays, id]);
 
-    const [fullName, setFullName] = useState('');
-    const [email, setEmail] = useState('');
-    const [phone, setPhone] = useState('');
-    const [specialRequest, setSpecialRequest] = useState('');
-    const [paymentMethod, setPaymentMethod] = useState('property');
-    const [isSuccess, setIsSuccess] = useState(false);
-    const [bookingCode, setBookingCode] = useState('');
+  const initialNames = splitFullName(currentUser?.name || '');
 
-    if (!stay) {
-        return (
-            <main className="booking-page">
-                <div className="container">
-                    <div className="booking-empty-box">
-                        <h2>Không tìm thấy thông tin chỗ nghỉ để đặt</h2>
-                        <Link to="/search" className="booking-primary-btn">
-                            Quay lại trang tìm kiếm
-                        </Link>
-                    </div>
-                </div>
-            </main>
-        );
-    }
+  const [checkIn, setCheckIn] = useState(paramCheckIn);
+  const [checkOut, setCheckOut] = useState(paramCheckOut);
+  const [lastName, setLastName] = useState(initialNames.lastName);
+  const [firstName, setFirstName] = useState(initialNames.firstName);
+  const [email, setEmail] = useState(currentUser?.email || '');
+  const [country, setCountry] = useState('Việt Nam');
+  const [phoneCode, setPhoneCode] = useState('VN +84');
+  const [phone, setPhone] = useState(currentUser?.phone || '');
+  const [specialRequest, setSpecialRequest] = useState('');
+  const [error, setError] = useState('');
 
-    const calculateNights = () => {
-        if (!checkIn || !checkOut) return 1;
-        const start = new Date(`${checkIn}T00:00:00`);
-        const end = new Date(`${checkOut}T00:00:00`);
-        const diff = Math.round((end - start) / (1000 * 60 * 60 * 24));
-        return diff > 0 ? diff : 1;
-    };
-
-    const nights = calculateNights();
-    const subtotal = stay.price * nights * rooms;
-    const serviceFee = 0;
-    const totalPrice = subtotal + serviceFee;
-
-    const handleConfirmBooking = (e) => {
-        e.preventDefault();
-
-        if (!checkIn || !checkOut) {
-            alert('Vui lòng chọn đầy đủ ngày nhận phòng và ngày trả phòng!');
-            return;
-        }
-
-        if (checkOut <= checkIn) {
-            alert('Ngày trả phòng phải sau ngày nhận phòng!');
-            return;
-        }
-
-        if (!fullName.trim() || !email.trim() || !phone.trim()) {
-            alert('Vui lòng điền đầy đủ họ tên, email và số điện thoại!');
-            return;
-        }
-
-        const newCode = `NST-${Math.floor(100000 + Math.random() * 900000)}`;
-        const newBooking = {
-            code: newCode,
-            stayId: stay.id,
-            stayName: stay.name,
-            stayLocation: stay.location,
-            stayImage: stay.image,
-            checkIn,
-            checkOut,
-            nights,
-            guests,
-            rooms,
-            fullName: fullName.trim(),
-            email: email.trim(),
-            phone: phone.trim(),
-            specialRequest: specialRequest.trim(),
-            paymentMethod,
-            totalPrice,
-            status: 'Đã xác nhận',
-            createdAt: new Date().toLocaleDateString('vi-VN')
-        };
-
-        const existingBookings = JSON.parse(
-            localStorage.getItem('nestly_bookings') || '[]'
-        );
-        localStorage.setItem(
-            'nestly_bookings',
-            JSON.stringify([newBooking, ...existingBookings])
-        );
-
-        setBookingCode(newCode);
-        setIsSuccess(true);
-    };
-
-    if (isSuccess) {
-        return (
-            <main className="booking-page">
-                <div className="container">
-                    <div className="booking-success-card">
-                        <CheckCircle2 size={54} className="success-icon" />
-                        <h1>Đặt phòng thành công!</h1>
-                        <p>
-                            Cảm ơn <strong>{fullName}</strong>. Đơn đặt phòng của
-                            bạn tại <strong>{stay.name}</strong> đã được hệ thống ghi nhận.
-                        </p>
-
-                        <div className="booking-receipt">
-                            <div className="receipt-row">
-                                <span>Mã đặt phòng</span>
-                                <strong>{bookingCode}</strong>
-                            </div>
-                            <div className="receipt-row">
-                                <span>Nhận phòng</span>
-                                <strong>
-                                    {new Date(`${checkIn}T00:00:00`).toLocaleDateString('vi-VN')}
-                                </strong>
-                            </div>
-                            <div className="receipt-row">
-                                <span>Trả phòng</span>
-                                <strong>
-                                    {new Date(`${checkOut}T00:00:00`).toLocaleDateString('vi-VN')}
-                                </strong>
-                            </div>
-                            <div className="receipt-row">
-                                <span>Số lượng</span>
-                                <strong>
-                                    {rooms} phòng • {guests} khách ({nights} đêm)
-                                </strong>
-                            </div>
-                            <div className="receipt-row total">
-                                <span>Tổng thanh toán</span>
-                                <strong>{totalPrice.toLocaleString('vi-VN')}đ</strong>
-                            </div>
-                        </div>
-
-                        <div className="success-actions">
-                            <button
-                                type="button"
-                                className="booking-secondary-btn"
-                                onClick={() => navigate('/')}
-                            >
-                                Về trang chủ
-                            </button>
-                            <button
-                                type="button"
-                                className="booking-primary-btn"
-                                onClick={() => navigate('/my-bookings')}
-                            >
-                                Xem đơn đặt phòng
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </main>
-        );
-    }
-
+  if (!stay) {
     return (
-        <main className="booking-page">
-            <div className="container">
-                <div className="booking-breadcrumb">
-                    <Link to={`/stay/${stay.id}`} className="breadcrumb-back">
-                        <ArrowLeft size={16} />
-                        <span>Quay lại chi tiết chỗ nghỉ</span>
-                    </Link>
-                </div>
-
-                <h1 className="booking-page-title">Xác nhận thông tin đặt phòng</h1>
-
-                <div className="booking-layout">
-                    {/* CỘT TRÁI: FORM NHẬP THÔNG TIN */}
-                    <form className="booking-form-column" onSubmit={handleConfirmBooking}>
-                        {/* THÔNG TIN LƯU TRÚ */}
-                        <section className="booking-card">
-                            <h2>1. Chi tiết lưu trú</h2>
-
-                            <div className="booking-grid-2">
-                                <div className="form-group">
-                                    <label htmlFor="booking-checkin">Ngày nhận phòng *</label>
-                                    <input
-                                        id="booking-checkin"
-                                        type="date"
-                                        min={today}
-                                        value={checkIn}
-                                        onChange={(e) => {
-                                            setCheckIn(e.target.value);
-                                            if (checkOut && e.target.value >= checkOut) {
-                                                setCheckOut('');
-                                            }
-                                        }}
-                                        required
-                                    />
-                                </div>
-
-                                <div className="form-group">
-                                    <label htmlFor="booking-checkout">Ngày trả phòng *</label>
-                                    <input
-                                        id="booking-checkout"
-                                        type="date"
-                                        min={checkIn || today}
-                                        value={checkOut}
-                                        onChange={(e) => setCheckOut(e.target.value)}
-                                        required
-                                    />
-                                </div>
-
-                                <div className="form-group">
-                                    <label htmlFor="booking-rooms">Số lượng phòng</label>
-                                    <select
-                                        id="booking-rooms"
-                                        value={rooms}
-                                        onChange={(e) => setRooms(Number(e.target.value))}
-                                    >
-                                        {[1, 2, 3, 4, 5].map((num) => (
-                                            <option key={num} value={num}>
-                                                {num} phòng
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                <div className="form-group">
-                                    <label htmlFor="booking-guests">Số lượng khách</label>
-                                    <select
-                                        id="booking-guests"
-                                        value={guests}
-                                        onChange={(e) => setGuests(Number(e.target.value))}
-                                    >
-                                        {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
-                                            <option key={num} value={num}>
-                                                {num} khách
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            </div>
-                        </section>
-
-                        {/* THÔNG TIN KHÁCH HÀNG */}
-                        <section className="booking-card">
-                            <h2>2. Thông tin khách liên hệ</h2>
-
-                            <div className="form-group">
-                                <label htmlFor="guest-name">Họ và tên đầy đủ *</label>
-                                <input
-                                    id="guest-name"
-                                    type="text"
-                                    placeholder="Ví dụ: Nguyễn Văn A"
-                                    value={fullName}
-                                    onChange={(e) => setFullName(e.target.value)}
-                                    required
-                                />
-                            </div>
-
-                            <div className="booking-grid-2">
-                                <div className="form-group">
-                                    <label htmlFor="guest-email">Email nhận xác nhận *</label>
-                                    <input
-                                        id="guest-email"
-                                        type="email"
-                                        placeholder="example@gmail.com"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        required
-                                    />
-                                </div>
-
-                                <div className="form-group">
-                                    <label htmlFor="guest-phone">Số điện thoại *</label>
-                                    <input
-                                        id="guest-phone"
-                                        type="tel"
-                                        placeholder="0912 345 678"
-                                        value={phone}
-                                        onChange={(e) => setPhone(e.target.value)}
-                                        required
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="form-group">
-                                <label htmlFor="guest-note">Yêu cầu đặc biệt (không bắt buộc)</label>
-                                <textarea
-                                    id="guest-note"
-                                    rows="3"
-                                    placeholder="Ví dụ: Nhận phòng muộn sau 20h, phòng tầng cao..."
-                                    value={specialRequest}
-                                    onChange={(e) => setSpecialRequest(e.target.value)}
-                                />
-                            </div>
-                        </section>
-
-                        {/* PHƯƠNG THỨC THANH TOÁN */}
-                        <section className="booking-card">
-                            <h2>3. Phương thức thanh toán</h2>
-
-                            <div className="payment-options">
-                                <label className="payment-option">
-                                    <input
-                                        type="radio"
-                                        name="paymentMethod"
-                                        value="property"
-                                        checked={paymentMethod === 'property'}
-                                        onChange={(e) => setPaymentMethod(e.target.value)}
-                                    />
-                                    <div>
-                                        <strong>Thanh toán tại chỗ nghỉ</strong>
-                                        <span>Không cần thanh toán trước, trả tiền khi nhận phòng</span>
-                                    </div>
-                                </label>
-
-                                <label className="payment-option">
-                                    <input
-                                        type="radio"
-                                        name="paymentMethod"
-                                        value="transfer"
-                                        checked={paymentMethod === 'transfer'}
-                                        onChange={(e) => setPaymentMethod(e.target.value)}
-                                    />
-                                    <div>
-                                        <strong>Chuyển khoản ngân hàng / Ví điện tử</strong>
-                                        <span>Xác nhận giữ phòng tức thì qua mã QR</span>
-                                    </div>
-                                </label>
-                            </div>
-                        </section>
-
-                        <button type="submit" className="confirm-booking-btn">
-                            <CreditCard size={18} />
-                            <span>Xác nhận đặt phòng</span>
-                        </button>
-                    </form>
-
-                    {/* CỘT PHẢI: TÓM TẮT ĐƠN ĐẶT PHÒNG */}
-                    <aside className="booking-summary-column">
-                        <div className="summary-card">
-                            <div className="summary-stay-header">
-                                <img src={stay.image} alt={stay.name} />
-                                <div>
-                                    <span className="summary-type">{stay.type}</span>
-                                    <h3>{stay.name}</h3>
-                                    <p>
-                                        <MapPin size={13} />
-                                        <span>{stay.location}</span>
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="summary-details">
-                                <div className="summary-info-item">
-                                    <CalendarDays size={16} />
-                                    <div>
-                                        <span>Thời gian lưu trú</span>
-                                        <strong>
-                                            {checkIn
-                                                ? new Date(`${checkIn}T00:00:00`).toLocaleDateString('vi-VN')
-                                                : 'Chưa chọn'}{' '}
-                                            →{' '}
-                                            {checkOut
-                                                ? new Date(`${checkOut}T00:00:00`).toLocaleDateString('vi-VN')
-                                                : 'Chưa chọn'}
-                                        </strong>
-                                    </div>
-                                </div>
-
-                                <div className="summary-info-item">
-                                    <Users size={16} />
-                                    <div>
-                                        <span>Quy mô đặt phòng</span>
-                                        <strong>
-                                            {rooms} phòng • {guests} khách ({nights} đêm)
-                                        </strong>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="summary-price-list">
-                                <div className="summary-price-row">
-                                    <span>
-                                        {stay.price.toLocaleString('vi-VN')}đ x {nights} đêm x {rooms} phòng
-                                    </span>
-                                    <span>{subtotal.toLocaleString('vi-VN')}đ</span>
-                                </div>
-                                <div className="summary-price-row">
-                                    <span>Phí đặt chỗ</span>
-                                    <span>Miễn phí</span>
-                                </div>
-                                <div className="summary-price-row total">
-                                    <strong>Tổng cộng</strong>
-                                    <strong>{totalPrice.toLocaleString('vi-VN')}đ</strong>
-                                </div>
-                            </div>
-
-                            <div className="summary-guarantee">
-                                <ShieldCheck size={18} />
-                                <span>Miễn phí hủy phòng trước 24 giờ nhận phòng</span>
-                            </div>
-                        </div>
-                    </aside>
-                </div>
-            </div>
-        </main>
+      <main className="nestly-book-page">
+        <div className="nestly-book-container">
+          <h2>Không tìm thấy chỗ nghỉ để đặt</h2>
+          <Link to="/search">Quay lại trang tìm kiếm</Link>
+        </div>
+      </main>
     );
+  }
+
+  const nights = calculateNights(checkIn, checkOut);
+  const unitRate = customNightlyRate > 0 ? customNightlyRate : Number(stay.price || 0);
+  const roomSubtotal = unitRate * roomsCount * nights;
+  const taxAndFee = Math.round(roomSubtotal * 0.08);
+  const totalPrice = roomSubtotal + taxAndFee;
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!lastName.trim() || !firstName.trim() || !email.trim() || !phone.trim()) {
+      setError('Vui lòng điền đầy đủ Họ, Tên, Địa chỉ email và Số điện thoại bắt buộc (*).');
+      return;
+    }
+
+    const fullName = `${lastName.trim()} ${firstName.trim()}`;
+    const bookingCode = `NST-${Date.now().toString().slice(-6)}`;
+
+    const newBooking = {
+      code: bookingCode,
+      stayId: stay.id,
+      stayName: stay.name,
+      stayLocation: stay.location,
+      stayImage: stay.image,
+      roomLabel,
+      roomsCount,
+      guestName: fullName,
+      guestEmail: email.trim(),
+      guestPhone: `${phoneCode} ${phone.trim()}`,
+      country,
+      checkIn,
+      checkOut,
+      guests: roomsCount * 2,
+      nights,
+      pricePerNight: unitRate,
+      serviceFee: taxAndFee,
+      totalPrice,
+      note: specialRequest.trim(),
+      status: 'Đã xác nhận',
+      createdAt: new Date().toISOString(),
+    };
+
+    dispatch(addBooking(newBooking));
+    navigate('/my-bookings');
+  };
+
+  return (
+    <main className="nestly-book-page">
+      {/* THANH TIẾN TRÌNH 3 BƯỚC */}
+      <div className="nestly-stepper-wrap">
+        <div className="nestly-book-container">
+          <div className="nestly-stepper">
+            <div className="nestly-step done">
+              <span className="nestly-step-circle">
+                <Check size={14} strokeWidth={3} />
+              </span>
+              <span className="nestly-step-text">Bạn chọn</span>
+            </div>
+
+            <div className="nestly-step-line active" />
+
+            <div className="nestly-step current">
+              <span className="nestly-step-circle">2</span>
+              <span className="nestly-step-text">Chi tiết về bạn</span>
+            </div>
+
+            <div className="nestly-step-line" />
+
+            <div className="nestly-step">
+              <span className="nestly-step-circle">3</span>
+              <span className="nestly-step-text">Hoàn tất đặt phòng</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* NỘI DUNG 2 CỘT */}
+      <div className="nestly-book-container">
+        <div className="nestly-book-layout">
+          {/* CỘT TRÁI: THÔNG TIN CHỖ NGHỈ & CHI TIẾT ĐẶT PHÒNG */}
+          <aside className="nestly-book-sidebar">
+            <div className="nestly-book-card nestly-stay-summary-card">
+              <img
+                src={stay.image}
+                alt={stay.name}
+                className="nestly-book-stay-photo"
+              />
+
+              <div className="nestly-book-stay-body">
+                <div className="nestly-book-stars">
+                  {Array.from({ length: Number(stay.stars) || 3 }).map((_, idx) => (
+                    <Star key={idx} size={13} fill="currentColor" />
+                  ))}
+                  <span className="nestly-book-type-tag">{stay.type}</span>
+                </div>
+
+                <h2 className="nestly-book-stay-title">{stay.name}</h2>
+
+                <p className="nestly-book-stay-addr">
+                  <MapPin size={14} />
+                  <span>{stay.address || stay.location}</span>
+                </p>
+
+                <p className="nestly-book-loc-rating">
+                  Vị trí xuất sắc — {stay.rating || '9.2'}
+                </p>
+
+                <div className="nestly-book-score-row">
+                  <span className="nestly-book-score-badge">
+                    {stay.rating || '9.2'}
+                  </span>
+                  <strong>{stay.ratingText || 'Tuyệt vời'}</strong>
+                  <span>· {stay.reviews || 128} đánh giá</span>
+                </div>
+
+                <div className="nestly-book-perks-mini">
+                  <span>
+                    <Wifi size={14} /> WiFi miễn phí
+                  </span>
+                  <span>
+                    <Car size={14} /> Hỗ trợ đỗ xe
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* CHI TIẾT ĐẶT PHÒNG CỦA BẠN */}
+            <div className="nestly-book-card">
+              <h3 className="nestly-card-heading">Chi tiết đặt phòng của bạn</h3>
+
+              <div className="nestly-checkinout-grid">
+                <div className="nestly-checkinout-col">
+                  <span className="nestly-label-muted">Nhận phòng</span>
+                  <strong>{formatVietnameseDate(checkIn)}</strong>
+                  <small>14:00 – 22:00</small>
+                </div>
+
+                <div className="nestly-checkinout-col divider">
+                  <span className="nestly-label-muted">Trả phòng</span>
+                  <strong>{formatVietnameseDate(checkOut)}</strong>
+                  <small>06:00 – 12:00</small>
+                </div>
+              </div>
+
+              <div className="nestly-urgency-note">
+                <AlertCircle size={15} />
+                <span>Tổng thời gian lưu trú: <strong>{nights} đêm</strong></span>
+              </div>
+
+              <div className="nestly-selected-room-box">
+                <span className="nestly-label-muted">Bạn đã chọn</span>
+                <strong>{roomLabel}</strong>
+                <Link to={`/stay/${stay.id}`} className="nestly-change-selection">
+                  Đổi lựa chọn của bạn
+                </Link>
+              </div>
+            </div>
+
+            {/* TÓM TẮT GIÁ */}
+            <div className="nestly-book-card">
+              <h3 className="nestly-card-heading">Tóm tắt giá</h3>
+
+              <div className="nestly-price-lines">
+                <div>
+                  <span>
+                    Giá phòng ({roomsCount} phòng × {nights} đêm)
+                  </span>
+                  <span>{roomSubtotal.toLocaleString('vi-VN')}đ</span>
+                </div>
+                <div>
+                  <span>Thuế và phí dịch vụ (8%)</span>
+                  <span>{taxAndFee.toLocaleString('vi-VN')}đ</span>
+                </div>
+              </div>
+
+              <div className="nestly-price-total-box">
+                <div>
+                  <strong>Tổng cộng</strong>
+                  <small>Đã bao gồm thuế và phí</small>
+                </div>
+                <strong className="nestly-total-amount">
+                  {totalPrice.toLocaleString('vi-VN')}đ
+                </strong>
+              </div>
+            </div>
+          </aside>
+
+          {/* CỘT PHẢI: BIỂU MẪU NHẬP THÔNG TIN CHI TIẾT */}
+          <section className="nestly-book-main">
+            {!currentUser ? (
+              <div className="nestly-book-card nestly-signin-banner">
+                <UserCircle2 size={22} />
+                <div>
+                  <Link to="/login">Đăng nhập</Link> để đặt phòng với thông tin đã
+                  lưu của bạn hoặc <Link to="/register">đăng ký</Link> để quản lý
+                  các đặt phòng của bạn mọi lúc mọi nơi!
+                </div>
+              </div>
+            ) : (
+              <div className="nestly-book-card nestly-signin-banner logged">
+                <UserCircle2 size={22} />
+                <div>
+                  Đang đặt phòng với tài khoản{' '}
+                  <strong>{currentUser.name}</strong> ({currentUser.email})
+                </div>
+              </div>
+            )}
+
+            <form className="nestly-book-card nestly-guest-form" onSubmit={handleSubmit}>
+              <h2>Nhập thông tin chi tiết của bạn</h2>
+
+              <div className="nestly-required-notice">
+                <Info size={18} />
+                <div>
+                  <strong>
+                    Gần xong rồi! Chỉ cần điền phần thông tin <span className="req">*</span> bắt buộc
+                  </strong>
+                  <p>
+                    Vui lòng nhập đầy đủ họ tên và thông tin liên hệ chính xác để chỗ
+                    nghỉ xác nhận đặt phòng cho bạn.
+                  </p>
+                </div>
+              </div>
+
+              {error && <div className="nestly-form-error">{error}</div>}
+
+              <div className="nestly-form-row-2">
+                <div className="nestly-input-group">
+                  <label htmlFor="lastName">
+                    Họ <span className="req">*</span>
+                  </label>
+                  <input
+                    id="lastName"
+                    type="text"
+                    placeholder="ví dụ: Nguyễn"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="nestly-input-group">
+                  <label htmlFor="firstName">
+                    Tên <span className="req">*</span>
+                  </label>
+                  <input
+                    id="firstName"
+                    type="text"
+                    placeholder="ví dụ: Tuấn"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="nestly-input-group half">
+                <label htmlFor="guestEmail">
+                  Địa chỉ email <span className="req">*</span>
+                </label>
+                <input
+                  id="guestEmail"
+                  type="email"
+                  placeholder="email@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+                <small>
+                  Email xác nhận đặt phòng sẽ được gửi đến địa chỉ này
+                </small>
+              </div>
+
+              <div className="nestly-input-group half">
+                <label htmlFor="country">
+                  Vùng/quốc gia <span className="req">*</span>
+                </label>
+                <select
+                  id="country"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                >
+                  <option value="Việt Nam">Việt Nam</option>
+                  <option value="Hàn Quốc">Hàn Quốc</option>
+                  <option value="Nhật Bản">Nhật Bản</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Hoa Kỳ">Hoa Kỳ</option>
+                </select>
+              </div>
+
+              <div className="nestly-input-group half">
+                <label htmlFor="phone">
+                  Số điện thoại <span className="req">*</span>
+                </label>
+                <div className="nestly-phone-row">
+                  <select
+                    aria-label="Mã vùng điện thoại"
+                    value={phoneCode}
+                    onChange={(e) => setPhoneCode(e.target.value)}
+                  >
+                    <option value="VN +84">VN +84</option>
+                    <option value="KR +82">KR +82</option>
+                    <option value="JP +81">JP +81</option>
+                    <option value="US +1">US +1</option>
+                  </select>
+                  <input
+                    id="phone"
+                    type="tel"
+                    placeholder="912 345 678"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    required
+                  />
+                </div>
+                <small>
+                  Để xác minh đơn đặt và để chỗ nghỉ liên lạc khi cần
+                </small>
+              </div>
+
+              <div className="nestly-form-row-2">
+                <div className="nestly-input-group">
+                  <label htmlFor="bookCheckIn">Ngày nhận phòng</label>
+                  <input
+                    id="bookCheckIn"
+                    type="date"
+                    value={checkIn}
+                    onChange={(e) => setCheckIn(e.target.value)}
+                  />
+                </div>
+
+                <div className="nestly-input-group">
+                  <label htmlFor="bookCheckOut">Ngày trả phòng</label>
+                  <input
+                    id="bookCheckOut"
+                    type="date"
+                    value={checkOut}
+                    min={checkIn}
+                    onChange={(e) => setCheckOut(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="nestly-input-group">
+                <label htmlFor="specialRequest">
+                  Các yêu cầu đặc biệt (không bắt buộc)
+                </label>
+                <textarea
+                  id="specialRequest"
+                  rows="3"
+                  placeholder="Ví dụ: Nhận phòng sau 18:00, phòng tầng cao, không hút thuốc..."
+                  value={specialRequest}
+                  onChange={(e) => setSpecialRequest(e.target.value)}
+                />
+              </div>
+
+              <div className="nestly-submit-bar">
+                <div className="nestly-secure-note">
+                  <Lock size={15} />
+                  <span>Không cần thẻ tín dụng · Thanh toán tại chỗ nghỉ</span>
+                </div>
+
+                <button type="submit" className="nestly-next-step-btn">
+                  <span>Tiếp theo: Hoàn tất đặt phòng</span>
+                  <ChevronRight size={18} />
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
 }
 
 export default BookingPage;

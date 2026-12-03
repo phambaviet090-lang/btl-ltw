@@ -1,474 +1,353 @@
 import './AdminPage.css';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import {
-    Building2,
-    Users,
-    CalendarCheck,
-    Plus,
-    Trash2,
-    ShieldAlert,
-    CheckCircle2,
-    XCircle
-} from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { staysData } from '../../data/staysData';
+import {
+  Building2,
+  CalendarCheck,
+  Plus,
+  Trash2,
+  Search,
+  MapPin,
+  Star,
+  CheckCircle2,
+} from 'lucide-react';
 
 function AdminPage() {
-    const currentUser = JSON.parse(localStorage.getItem('nestly_user') || 'null');
+  const reduxStays = useSelector((state) =>
+    state.homestays?.list?.length ? state.homestays.list : staysData
+  );
+  const bookings = useSelector((state) => state.bookings?.list || []);
 
-    const [activeTab, setActiveTab] = useState('homestays');
+  const [managedStays, setManagedStays] = useState(reduxStays);
+  const [activeTab, setActiveTab] = useState('stays');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showAddForm, setShowAddForm] = useState(false);
 
-    // Danh sách homestay (lấy từ localStorage nếu đã chỉnh sửa, chưa có thì lấy từ staysData)
-    const [homestays, setHomestays] = useState(() => {
-        const saved = localStorage.getItem('nestly_admin_stays');
-        return saved ? JSON.parse(saved) : staysData;
-    });
+  const [newStay, setNewStay] = useState({
+    name: '',
+    type: 'Khách sạn',
+    location: '',
+    price: '',
+    stars: '4',
+    image:
+      'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+  });
 
-    // Danh sách người dùng
-    const [users, setUsers] = useState(() => {
-        const savedUsers = JSON.parse(localStorage.getItem('nestly_users') || '[]');
-        const defaultUsers = [
-            {
-                id: 'admin-01',
-                fullName: 'Quản trị viên Nestly',
-                email: 'admin@nestly.vn',
-                phone: '0900 000 001',
-                role: 'admin'
-            },
-            {
-                id: 'user-01',
-                fullName: 'Nguyễn Minh Quân',
-                email: 'khachhang@nestly.vn',
-                phone: '0912 345 678',
-                role: 'user'
-            }
-        ];
-        return [...defaultUsers, ...savedUsers];
-    });
-
-    // Danh sách đơn đặt phòng
-    const [bookings, setBookings] = useState(() =>
-        JSON.parse(localStorage.getItem('nestly_bookings') || '[]')
+  const filteredStays = useMemo(() => {
+    const kw = searchTerm.trim().toLowerCase();
+    if (!kw) return managedStays;
+    return managedStays.filter(
+      (item) =>
+        (item.name || '').toLowerCase().includes(kw) ||
+        (item.location || '').toLowerCase().includes(kw) ||
+        (item.type || '').toLowerCase().includes(kw)
     );
+  }, [managedStays, searchTerm]);
 
-    // Form thêm homestay mới
-    const [showAddForm, setShowAddForm] = useState(false);
-    const [newName, setNewName] = useState('');
-    const [newLocation, setNewLocation] = useState('');
-    const [newType, setNewType] = useState('Homestay');
-    const [newPrice, setNewPrice] = useState('');
-    const [newImage, setNewImage] = useState(
-        'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800'
-    );
+  const totalRevenue = useMemo(() => {
+    return bookings
+      .filter((b) => b.status !== 'cancelled')
+      .reduce((sum, b) => sum + Number(b.totalPrice || 0), 0);
+  }, [bookings]);
 
-    // Kiểm tra quyền Admin
-    if (!currentUser || currentUser.role !== 'admin') {
-        return (
-            <main className="admin-page">
-                <div className="container">
-                    <div className="admin-denied-box">
-                        <ShieldAlert size={46} />
-                        <h2>Không có quyền truy cập</h2>
-                        <p>
-                            Trang này chỉ dành cho tài khoản Quản trị viên (Admin).
-                            Vui lòng đăng nhập bằng tài khoản Admin để tiếp tục.
-                        </p>
-                        <Link to="/login" className="admin-primary-btn">
-                            Đi tới trang đăng nhập
-                        </Link>
-                    </div>
-                </div>
-            </main>
-        );
-    }
+  const handleAddStay = (e) => {
+    e.preventDefault();
+    if (!newStay.name.trim() || !newStay.location.trim() || !newStay.price) return;
 
-    // Thêm homestay
-    const handleAddHomestay = (e) => {
-        e.preventDefault();
-        if (!newName.trim() || !newLocation.trim() || !newPrice) {
-            alert('Vui lòng nhập đầy đủ tên, địa điểm và giá phòng!');
-            return;
-        }
-
-        const newItem = {
-            id: Date.now(),
-            name: newName.trim(),
-            location: newLocation.trim(),
-            address: newLocation.trim(),
-            type: newType,
-            stars: 4,
-            rating: 9.0,
-            ratingText: 'Tuyệt vời',
-            reviews: 1,
-            price: Number(newPrice),
-            maxGuests: 4,
-            bedrooms: 2,
-            bathrooms: 1,
-            area: '60 m²',
-            image: newImage.trim() || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800',
-            gallery: [newImage.trim()],
-            description: 'Chỗ nghỉ mới được thêm từ hệ thống quản trị Nestly.',
-            amenities: ['Wi-Fi miễn phí', 'Điều hòa', 'Chỗ đậu xe'],
-            host: { name: 'Nestly Host', responseRate: '100%', joined: '2026' }
-        };
-
-        const updated = [newItem, ...homestays];
-        setHomestays(updated);
-        localStorage.setItem('nestly_admin_stays', JSON.stringify(updated));
-
-        setNewName('');
-        setNewLocation('');
-        setNewPrice('');
-        setShowAddForm(false);
+    const created = {
+      id: Date.now(),
+      name: newStay.name.trim(),
+      type: newStay.type,
+      location: newStay.location.trim(),
+      price: Number(newStay.price),
+      stars: Number(newStay.stars),
+      rating: 9.2,
+      ratingText: 'Tuyệt vời',
+      reviews: 1,
+      image: newStay.image.trim(),
     };
 
-    // Xóa homestay
-    const handleDeleteHomestay = (id) => {
-        if (!window.confirm('Bạn có chắc muốn xóa chỗ nghỉ này?')) return;
-        const updated = homestays.filter((item) => item.id !== id);
-        setHomestays(updated);
-        localStorage.setItem('nestly_admin_stays', JSON.stringify(updated));
-    };
+    setManagedStays((prev) => [created, ...prev]);
+    setNewStay({
+      name: '',
+      type: 'Khách sạn',
+      location: '',
+      price: '',
+      stars: '4',
+      image:
+        'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80',
+    });
+    setShowAddForm(false);
+  };
 
-    // Xóa người dùng (không xóa admin mặc định)
-    const handleDeleteUser = (id) => {
-        if (id === 'admin-01') {
-            alert('Không thể xóa tài khoản Quản trị viên gốc!');
-            return;
-        }
-        if (!window.confirm('Xóa tài khoản người dùng này?')) return;
-        const updated = users.filter((u) => u.id !== id);
-        setUsers(updated);
-        const customOnly = updated.filter(
-            (u) => u.id !== 'admin-01' && u.id !== 'user-01'
-        );
-        localStorage.setItem('nestly_users', JSON.stringify(customOnly));
-    };
+  const handleDeleteStay = (id) => {
+    setManagedStays((prev) => prev.filter((item) => item.id !== id));
+  };
 
-    // Cập nhật trạng thái đơn đặt phòng
-    const handleBookingStatus = (code, newStatus) => {
-        const updated = bookings.map((b) =>
-            b.code === code ? { ...b, status: newStatus } : b
-        );
-        setBookings(updated);
-        localStorage.setItem('nestly_bookings', JSON.stringify(updated));
-    };
+  return (
+    <main className="nestly-admin-page">
+      <div className="nestly-admin-container">
+        <div className="nestly-admin-top">
+          <div>
+            <h1>Bảng điều khiển quản trị Nestly</h1>
+            <p>Quản lý danh mục chỗ nghỉ, mức giá và tình trạng đơn đặt phòng.</p>
+          </div>
 
-    const totalRevenue = bookings
-        .filter((b) => b.status !== 'Đã hủy')
-        .reduce((sum, b) => sum + b.totalPrice, 0);
+          <button
+            type="button"
+            className="nestly-admin-add-btn"
+            onClick={() => setShowAddForm((prev) => !prev)}
+          >
+            <Plus size={17} />
+            <span>{showAddForm ? 'Đóng biểu mẫu' : 'Thêm chỗ nghỉ'}</span>
+          </button>
+        </div>
 
-    return (
-        <main className="admin-page">
-            <div className="container">
-                <div className="admin-header">
-                    <div>
-                        <h1>Bảng điều khiển Quản trị (Admin)</h1>
-                        <p>Quản lý danh sách homestay, tài khoản người dùng và đơn đặt phòng trên Nestly.</p>
-                    </div>
-                </div>
-
-                {/* THỐNG KÊ NHANH */}
-                <section className="admin-stats-grid">
-                    <div className="stat-card">
-                        <Building2 size={24} />
-                        <div>
-                            <span>Tổng chỗ nghỉ</span>
-                            <strong>{homestays.length}</strong>
-                        </div>
-                    </div>
-
-                    <div className="stat-card">
-                        <Users size={24} />
-                        <div>
-                            <span>Người dùng</span>
-                            <strong>{users.length}</strong>
-                        </div>
-                    </div>
-
-                    <div className="stat-card">
-                        <CalendarCheck size={24} />
-                        <div>
-                            <span>Đơn đặt phòng</span>
-                            <strong>{bookings.length}</strong>
-                        </div>
-                    </div>
-
-                    <div className="stat-card">
-                        <CheckCircle2 size={24} />
-                        <div>
-                            <span>Doanh thu tạm tính</span>
-                            <strong>{totalRevenue.toLocaleString('vi-VN')}đ</strong>
-                        </div>
-                    </div>
-                </section>
-
-                {/* TABS QUẢN LÝ */}
-                <div className="admin-tabs">
-                    <button
-                        type="button"
-                        className={activeTab === 'homestays' ? 'active' : ''}
-                        onClick={() => setActiveTab('homestays')}
-                    >
-                        <Building2 size={16} />
-                        <span>Quản lý Homestay ({homestays.length})</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        className={activeTab === 'bookings' ? 'active' : ''}
-                        onClick={() => setActiveTab('bookings')}
-                    >
-                        <CalendarCheck size={16} />
-                        <span>Đơn đặt phòng ({bookings.length})</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        className={activeTab === 'users' ? 'active' : ''}
-                        onClick={() => setActiveTab('users')}
-                    >
-                        <Users size={16} />
-                        <span>Người dùng ({users.length})</span>
-                    </button>
-                </div>
-
-                {/* TAB 1: QUẢN LÝ HOMESTAY */}
-                {activeTab === 'homestays' && (
-                    <section className="admin-panel">
-                        <div className="panel-top">
-                            <h2>Danh sách chỗ nghỉ</h2>
-                            <button
-                                type="button"
-                                className="admin-primary-btn"
-                                onClick={() => setShowAddForm(!showAddForm)}
-                            >
-                                <Plus size={16} />
-                                <span>{showAddForm ? 'Đóng form' : 'Thêm chỗ nghỉ mới'}</span>
-                            </button>
-                        </div>
-
-                        {showAddForm && (
-                            <form className="admin-add-form" onSubmit={handleAddHomestay}>
-                                <input
-                                    type="text"
-                                    placeholder="Tên homestay / căn hộ *"
-                                    value={newName}
-                                    onChange={(e) => setNewName(e.target.value)}
-                                    required
-                                />
-                                <input
-                                    type="text"
-                                    placeholder="Địa điểm (VD: Sa Pa, Lào Cai) *"
-                                    value={newLocation}
-                                    onChange={(e) => setNewLocation(e.target.value)}
-                                    required
-                                />
-                                <select
-                                    value={newType}
-                                    onChange={(e) => setNewType(e.target.value)}
-                                >
-                                    <option value="Homestay">Homestay</option>
-                                    <option value="Căn hộ">Căn hộ</option>
-                                    <option value="Resort">Resort</option>
-                                </select>
-                                <input
-                                    type="number"
-                                    placeholder="Giá mỗi đêm (VNĐ) *"
-                                    value={newPrice}
-                                    onChange={(e) => setNewPrice(e.target.value)}
-                                    required
-                                />
-                                <input
-                                    type="url"
-                                    placeholder="URL hình ảnh"
-                                    value={newImage}
-                                    onChange={(e) => setNewImage(e.target.value)}
-                                />
-                                <button type="submit" className="admin-save-btn">
-                                    Lưu chỗ nghỉ
-                                </button>
-                            </form>
-                        )}
-
-                        <div className="admin-table-wrap">
-                            <table className="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>Chỗ nghỉ</th>
-                                        <th>Loại</th>
-                                        <th>Địa điểm</th>
-                                        <th>Giá / đêm</th>
-                                        <th>Đánh giá</th>
-                                        <th>Thao tác</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {homestays.map((stay) => (
-                                        <tr key={stay.id}>
-                                            <td className="stay-cell">
-                                                <img src={stay.image} alt={stay.name} />
-                                                <strong>{stay.name}</strong>
-                                            </td>
-                                            <td>{stay.type}</td>
-                                            <td>{stay.location}</td>
-                                            <td>{stay.price.toLocaleString('vi-VN')}đ</td>
-                                            <td>{stay.rating} / 10</td>
-                                            <td>
-                                                <button
-                                                    type="button"
-                                                    className="icon-delete-btn"
-                                                    onClick={() => handleDeleteHomestay(stay.id)}
-                                                    title="Xóa chỗ nghỉ"
-                                                >
-                                                    <Trash2 size={16} />
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
-                )}
-
-                {/* TAB 2: QUẢN LÝ ĐƠN ĐẶT PHÒNG */}
-                {activeTab === 'bookings' && (
-                    <section className="admin-panel">
-                        <div className="panel-top">
-                            <h2>Danh sách đơn đặt phòng</h2>
-                        </div>
-
-                        {bookings.length > 0 ? (
-                            <div className="admin-table-wrap">
-                                <table className="admin-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Mã đơn</th>
-                                            <th>Khách hàng</th>
-                                            <th>Chỗ nghỉ</th>
-                                            <th>Ngày lưu trú</th>
-                                            <th>Tổng tiền</th>
-                                            <th>Trạng thái</th>
-                                            <th>Thao tác</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {bookings.map((b) => (
-                                            <tr key={b.code}>
-                                                <td><strong>{b.code}</strong></td>
-                                                <td>
-                                                    <div>{b.fullName}</div>
-                                                    <small>{b.phone}</small>
-                                                </td>
-                                                <td>{b.stayName}</td>
-                                                <td>
-                                                    {b.checkIn} → {b.checkOut}
-                                                </td>
-                                                <td>{b.totalPrice.toLocaleString('vi-VN')}đ</td>
-                                                <td>
-                                                    <span
-                                                        className={`admin-badge ${
-                                                            b.status === 'Đã hủy'
-                                                                ? 'cancelled'
-                                                                : 'confirmed'
-                                                        }`}
-                                                    >
-                                                        {b.status}
-                                                    </span>
-                                                </td>
-                                                <td>
-                                                    <div className="row-actions">
-                                                        <button
-                                                            type="button"
-                                                            className="icon-confirm-btn"
-                                                            onClick={() =>
-                                                                handleBookingStatus(b.code, 'Đã xác nhận')
-                                                            }
-                                                            title="Xác nhận đơn"
-                                                        >
-                                                            <CheckCircle2 size={16} />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            className="icon-delete-btn"
-                                                            onClick={() =>
-                                                                handleBookingStatus(b.code, 'Đã hủy')
-                                                            }
-                                                            title="Hủy đơn"
-                                                        >
-                                                            <XCircle size={16} />
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        ) : (
-                            <p className="admin-empty-text">
-                                Chưa có đơn đặt phòng nào trong hệ thống.
-                            </p>
-                        )}
-                    </section>
-                )}
-
-                {/* TAB 3: QUẢN LÝ NGƯỜI DÙNG */}
-                {activeTab === 'users' && (
-                    <section className="admin-panel">
-                        <div className="panel-top">
-                            <h2>Danh sách tài khoản</h2>
-                        </div>
-
-                        <div className="admin-table-wrap">
-                            <table className="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>Họ và tên</th>
-                                        <th>Email</th>
-                                        <th>Số điện thoại</th>
-                                        <th>Vai trò</th>
-                                        <th>Thao tác</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {users.map((u) => (
-                                        <tr key={u.id}>
-                                            <td><strong>{u.fullName}</strong></td>
-                                            <td>{u.email}</td>
-                                            <td>{u.phone || 'Chưa cập nhật'}</td>
-                                            <td>
-                                                <span
-                                                    className={`admin-badge ${
-                                                        u.role === 'admin' ? 'admin' : 'user'
-                                                    }`}
-                                                >
-                                                    {u.role === 'admin' ? 'Admin' : 'User'}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                {u.id !== 'admin-01' && (
-                                                    <button
-                                                        type="button"
-                                                        className="icon-delete-btn"
-                                                        onClick={() => handleDeleteUser(u.id)}
-                                                        title="Xóa người dùng"
-                                                    >
-                                                        <Trash2 size={16} />
-                                                    </button>
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
-                )}
+        {/* THỐNG KÊ NHANH */}
+        <div className="nestly-admin-stats">
+          <div className="admin-stat-card">
+            <Building2 size={22} />
+            <div>
+              <span>Tổng chỗ nghỉ</span>
+              <strong>{managedStays.length}</strong>
             </div>
-        </main>
-    );
+          </div>
+
+          <div className="admin-stat-card">
+            <CalendarCheck size={22} />
+            <div>
+              <span>Đơn đặt phòng</span>
+              <strong>{bookings.length}</strong>
+            </div>
+          </div>
+
+          <div className="admin-stat-card">
+            <CheckCircle2 size={22} />
+            <div>
+              <span>Doanh thu tạm tính</span>
+              <strong>{totalRevenue.toLocaleString('vi-VN')}đ</strong>
+            </div>
+          </div>
+        </div>
+
+        {/* FORM THÊM CHỖ NGHỈ MỚI */}
+        {showAddForm && (
+          <form className="nestly-admin-create-form" onSubmit={handleAddStay}>
+            <h3>Thêm chỗ nghỉ mới vào hệ thống</h3>
+            <div className="admin-form-grid">
+              <input
+                type="text"
+                placeholder="Tên chỗ nghỉ (VD: Nestly Dalat Villa)"
+                value={newStay.name}
+                onChange={(e) =>
+                  setNewStay((prev) => ({ ...prev, name: e.target.value }))
+                }
+                required
+              />
+
+              <select
+                value={newStay.type}
+                onChange={(e) =>
+                  setNewStay((prev) => ({ ...prev, type: e.target.value }))
+                }
+              >
+                <option value="Khách sạn">Khách sạn</option>
+                <option value="Homestay">Homestay</option>
+                <option value="Căn hộ">Căn hộ</option>
+                <option value="Resort">Resort</option>
+                <option value="Biệt thự">Biệt thự</option>
+              </select>
+
+              <input
+                type="text"
+                placeholder="Địa điểm (VD: Đà Lạt, Lâm Đồng)"
+                value={newStay.location}
+                onChange={(e) =>
+                  setNewStay((prev) => ({ ...prev, location: e.target.value }))
+                }
+                required
+              />
+
+              <input
+                type="number"
+                placeholder="Giá mỗi đêm (VND)"
+                value={newStay.price}
+                onChange={(e) =>
+                  setNewStay((prev) => ({ ...prev, price: e.target.value }))
+                }
+                required
+              />
+
+              <select
+                value={newStay.stars}
+                onChange={(e) =>
+                  setNewStay((prev) => ({ ...prev, stars: e.target.value }))
+                }
+              >
+                <option value="5">5 sao</option>
+                <option value="4">4 sao</option>
+                <option value="3">3 sao</option>
+                <option value="2">2 sao</option>
+              </select>
+
+              <input
+                type="url"
+                placeholder="URL hình ảnh đại diện"
+                value={newStay.image}
+                onChange={(e) =>
+                  setNewStay((prev) => ({ ...prev, image: e.target.value }))
+                }
+              />
+            </div>
+
+            <div className="admin-form-actions">
+              <button type="submit" className="nestly-admin-save-btn">
+                Lưu chỗ nghỉ
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* TAB CHUYỂN ĐỔI */}
+        <div className="nestly-admin-toolbar">
+          <div className="nestly-admin-tabs">
+            <button
+              type="button"
+              className={activeTab === 'stays' ? 'active' : ''}
+              onClick={() => setActiveTab('stays')}
+            >
+              Danh sách chỗ nghỉ ({managedStays.length})
+            </button>
+            <button
+              type="button"
+              className={activeTab === 'bookings' ? 'active' : ''}
+              onClick={() => setActiveTab('bookings')}
+            >
+              Quản lý đơn đặt ({bookings.length})
+            </button>
+          </div>
+
+          {activeTab === 'stays' && (
+            <div className="nestly-admin-search">
+              <Search size={16} />
+              <input
+                type="text"
+                placeholder="Tìm theo tên hoặc địa điểm..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* NỘI DUNG BẢNG */}
+        {activeTab === 'stays' ? (
+          <div className="nestly-admin-table-wrap">
+            <table className="nestly-admin-table">
+              <thead>
+                <tr>
+                  <th>Chỗ nghỉ</th>
+                  <th>Loại hình</th>
+                  <th>Địa điểm</th>
+                  <th>Hạng sao</th>
+                  <th>Giá / đêm</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredStays.map((stay) => (
+                  <tr key={stay.id}>
+                    <td className="admin-stay-cell">
+                      <img src={stay.image} alt={stay.name} />
+                      <strong>{stay.name}</strong>
+                    </td>
+                    <td>
+                      <span className="admin-type-pill">{stay.type}</span>
+                    </td>
+                    <td>
+                      <span className="admin-loc-text">
+                        <MapPin size={14} />
+                        {stay.location}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="admin-star-text">
+                        {stay.stars} <Star size={13} fill="currentColor" />
+                      </span>
+                    </td>
+                    <td>
+                      <strong>
+                        {Number(stay.price || 0).toLocaleString('vi-VN')}đ
+                      </strong>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="admin-delete-btn"
+                        onClick={() => handleDeleteStay(stay.id)}
+                        title="Xóa chỗ nghỉ"
+                      >
+                        <Trash2 size={15} />
+                        <span>Xóa</span>
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="nestly-admin-table-wrap">
+            {bookings.length > 0 ? (
+              <table className="nestly-admin-table">
+                <thead>
+                  <tr>
+                    <th>Mã đơn</th>
+                    <th>Chỗ nghỉ</th>
+                    <th>Ngày lưu trú</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bookings.map((b) => (
+                    <tr key={b.id}>
+                      <td>
+                        <strong>{b.bookingCode || b.id}</strong>
+                      </td>
+                      <td>{b.stayName}</td>
+                      <td>
+                        {b.checkIn} → {b.checkOut}
+                      </td>
+                      <td>
+                        <strong>
+                          {Number(b.totalPrice || 0).toLocaleString('vi-VN')}đ
+                        </strong>
+                      </td>
+                      <td>
+                        <span
+                          className={`admin-status-badge ${
+                            b.status === 'cancelled' ? 'cancelled' : 'confirmed'
+                          }`}
+                        >
+                          {b.status === 'cancelled' ? 'Đã hủy' : 'Đã xác nhận'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div className="nestly-admin-empty">
+                Chưa có đơn đặt phòng nào trong phiên làm việc hiện tại.
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </main>
+  );
 }
 
 export default AdminPage;

@@ -1,27 +1,70 @@
 ﻿import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
-    currentUser: JSON.parse(localStorage.getItem('nestly_user') || 'null'),
+    currentUser: null,
+    isAuthenticated: false,
+    status: 'idle',
+    error: null,
 };
 
 const authSlice = createSlice({
     name: 'auth',
     initialState,
+
     reducers: {
+        loginStart: (state) => {
+            state.status = 'loading';
+            state.error = null;
+        },
+
         loginSuccess: (state, action) => {
             state.currentUser = action.payload;
-            localStorage.setItem('nestly_user', JSON.stringify(action.payload));
+            state.isAuthenticated = true;
+            state.status = 'succeeded';
+            state.error = null;
         },
+
+        registerSuccess: (state) => {
+            state.status = 'succeeded';
+            state.error = null;
+        },
+
         updateProfileSuccess: (state, action) => {
-            state.currentUser = { ...state.currentUser, ...action.payload };
-            localStorage.setItem('nestly_user', JSON.stringify(state.currentUser));
+            if (state.currentUser) {
+                state.currentUser = {
+                    ...state.currentUser,
+                    ...action.payload,
+                };
+            }
         },
+
         logout: (state) => {
             state.currentUser = null;
-            localStorage.removeItem('nestly_user');
+            state.isAuthenticated = false;
+            state.status = 'idle';
+            state.error = null;
+        },
+
+        setAuthError: (state, action) => {
+            state.status = 'failed';
+            state.error = action.payload;
+        },
+
+        clearAuthError: (state) => {
+            state.error = null;
+            state.status = 'idle';
         },
     },
 });
 
-export const { loginSuccess, updateProfileSuccess, logout } = authSlice.actions;
+export const {
+    loginStart,
+    loginSuccess,
+    registerSuccess,
+    updateProfileSuccess,
+    logout,
+    setAuthError,
+    clearAuthError,
+} = authSlice.actions;
+
 export default authSlice.reducer;

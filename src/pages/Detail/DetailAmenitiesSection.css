@@ -1,0 +1,153 @@
+.detail-amenities-section {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 22px;
+  scroll-margin-top: 20px;
+}
+
+.detail-amenities-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.detail-amenities-head h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.detail-amenities-sub {
+  margin: 0;
+  font-size: 13px;
+  color: #008009;
+  font-weight: 600;
+}
+
+.detail-jump-rooms-btn {
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 5px;
+  background: #006ce4;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.detail-jump-rooms-btn:hover {
+  background: #0057b8;
+}
+
+.detail-popular-block {
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.detail-popular-block h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.detail-popular-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.detail-popular-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #1f2937;
+}
+
+.detail-popular-chip svg {
+  color: #008009;
+}
+
+.detail-groups-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.detail-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #111827;
+}
+
+.detail-group-title h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.detail-group-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.detail-group-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #374151;
+  line-height: 1.45;
+}
+
+.detail-group-list svg {
+  color: #008009;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.detail-amenities-footer-note {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f2f5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.detail-amenities-footer-note svg {
+  color: #006ce4;
+}
+
+@media (max-width: 900px) {
+  .detail-groups-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .detail-amenities-head {
+    flex-direction: column;
+  }
+
+  .detail-groups-grid {
+    grid-template-columns: 1fr;
+  }
+}
