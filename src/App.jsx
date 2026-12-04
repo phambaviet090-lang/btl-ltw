@@ -1,5 +1,11 @@
 import './App.css';
 import { Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import authService from './services/authService';
+import { loginSuccess, logout } from './redux/slices/authSlice';
+import { setHomestays } from './redux/slices/homestaySlice';
+import homestayService from './services/homestayService';
 
 import Header from './components/Header/Header';
 import Footer from './components/Footer/Footer';
@@ -35,6 +41,17 @@ function HomePage() {
 }
 
 function App() {
+    const dispatch = useDispatch();
+    useEffect(() => {
+        homestayService.list()
+            .then((items) => dispatch(setHomestays(items.map((item) => ({ ...item, id: item._id || item.id })))))
+            .catch((error) => console.error('Không tải được danh sách chỗ nghỉ:', error.message));
+        const token = sessionStorage.getItem('accessToken');
+        if (!token) return;
+        authService.getMe().then((result) => dispatch(loginSuccess(result.user)))
+            .catch(() => { sessionStorage.removeItem('accessToken'); dispatch(logout()); });
+    }, [dispatch]);
+
     return (
         <div className="app">
             <Header />

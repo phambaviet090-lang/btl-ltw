@@ -11,8 +11,8 @@ const homestayRoutes = require('./routes/homestayRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+app.use(cors({ origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : true }));
+app.use(express.json({ limit: '1mb' }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/homestays', homestayRoutes);
@@ -23,17 +23,18 @@ app.get('/', (req, res) => {
 });
 
 async function seedInitialData() {
-    const adminExists = await User.findOne({ email: 'admin@nestly.vn' });
-    if (!adminExists) {
-        const hashedPassword = await bcrypt.hash('123456', 10);
-        await User.create({
-            fullName: 'Quản trị viên Nestly',
-            email: 'admin@nestly.vn',
-            password: hashedPassword,
-            phone: '0900 000 001',
-            role: 'admin',
-        });
-        console.log('Đã tạo tài khoản Admin mẫu: admin@nestly.vn / 123456');
+    if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+        const email = process.env.ADMIN_EMAIL.toLowerCase().trim();
+        const adminExists = await User.findOne({ email });
+        if (!adminExists) {
+            await User.create({
+                fullName: process.env.ADMIN_NAME || 'Quản trị viên Nestly',
+                email,
+                password: await bcrypt.hash(process.env.ADMIN_PASSWORD, 12),
+                role: 'admin',
+            });
+            console.log('Đã tạo tài khoản Admin từ biến môi trường.');
+        }
     }
 
     const stayCount = await Homestay.countDocuments();
@@ -134,6 +135,11 @@ async function seedInitialData() {
 
 const PORT = process.env.PORT || 5000;
 
+if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
+    console.error('Thiếu MONGO_URI hoặc JWT_SECRET trong backend/.env');
+    process.exit(1);
+}
+
 mongoose
     .connect(process.env.MONGO_URI)
     .then(async () => {
@@ -145,4 +151,5 @@ mongoose
     })
     .catch((err) => {
         console.error('Lỗi kết nối MongoDB:', err.message);
+        process.exit(1);
     });

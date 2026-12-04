@@ -2,7 +2,8 @@ import './SearchPage.css';
 import { useMemo, useState, useEffect } from 'react';
 import { useLocation, Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { toggleFavorite } from '../../redux/slices/homestaySlice';
+import { toggleFavorite, setHomestays } from '../../redux/slices/homestaySlice';
+import homestayService from '../../services/homestayService';
 
 import {
   MapPin,
@@ -95,6 +96,15 @@ function SearchPage() {
   const [selectedStars, setSelectedStars] = useState([]);
   const [sortBy, setSortBy] = useState('recommended');
   const [mapModalOpen, setMapModalOpen] = useState(false);
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    homestayService.list({ destination, type: propertyType })
+      .then((data) => { if (active) dispatch(setHomestays(data.map((item) => ({ ...item, id: item._id || item.id })))); })
+      .catch((error) => { if (active) setLoadError(error.message); });
+    return () => { active = false; };
+  }, [dispatch, destination, propertyType]);
 
   const mapQuery = encodeURIComponent(
     destination ? `${destination}, Việt Nam` : 'Việt Nam'
@@ -437,6 +447,7 @@ function SearchPage() {
               </div>
             </div>
 
+            {loadError && <p role="alert">Không tải được dữ liệu từ máy chủ: {loadError}</p>}
             {filteredStays.length > 0 ? (
               <div className="stay-list">
                 {filteredStays.map((stay) => {

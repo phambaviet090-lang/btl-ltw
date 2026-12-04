@@ -16,6 +16,7 @@ const homestaySlice = createSlice({
   name: 'homestays',
   initialState,
   reducers: {
+    setHomestays: (state, action) => { state.list = action.payload; },
     addHomestay: (state, action) => {
       state.list.unshift(action.payload);
       localStorage.setItem('nestly_admin_stays', JSON.stringify(state.list));
@@ -36,5 +37,5 @@ const homestaySlice = createSlice({
   },
 });
 
-export const { addHomestay, deleteHomestay, toggleFavorite } = homestaySlice.actions;
+export const { setHomestays, addHomestay, deleteHomestay, toggleFavorite } = homestaySlice.actions;
 export default homestaySlice.reducer;

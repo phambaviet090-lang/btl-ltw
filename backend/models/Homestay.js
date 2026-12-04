@@ -5,7 +5,7 @@ const homestaySchema = new mongoose.Schema(
         name: { type: String, required: true, trim: true },
         location: { type: String, required: true },
         address: { type: String, default: '' },
-        type: { type: String, enum: ['Homestay', 'Căn hộ', 'Resort'], default: 'Homestay' },
+        type: { type: String, enum: ['Homestay', 'Căn hộ', 'Resort', 'Khách sạn', 'Nhà nghỉ', 'Biệt thự'], default: 'Homestay' },
         stars: { type: Number, default: 4 },
         rating: { type: Number, default: 9.0 },
         ratingText: { type: String, default: 'Tuyệt vời' },

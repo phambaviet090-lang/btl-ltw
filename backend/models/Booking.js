@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const bookingSchema = new mongoose.Schema(
     {
         code: { type: String, required: true, unique: true },
-        user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+        user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
         homestay: { type: mongoose.Schema.Types.ObjectId, ref: 'Homestay', required: true },
         checkIn: { type: String, required: true },
         checkOut: { type: String, required: true },

@@ -2,7 +2,9 @@ import './ProfilePage.css';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import { logout } from '../../redux/slices/authSlice';
+import { logout, updateProfileSuccess } from '../../redux/slices/authSlice';
+import authService from '../../services/authService';
+import bookingService from '../../services/bookingService';
 import {
   UserRound,
   Mail,
@@ -22,15 +24,17 @@ function ProfilePage() {
   const dispatch = useDispatch();
 
   const currentUser = useSelector((state) => state.auth?.currentUser || null);
-  const bookings = useSelector((state) => state.bookings?.list || []);
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [city, setCity] = useState('Hà Nội');
   const [savedNotice, setSavedNotice] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [bookingCount, setBookingCount] = useState(0);
 
   useEffect(() => {
     if (currentUser) {
+      bookingService.list().then((items) => setBookingCount(items.length)).catch(() => setBookingCount(0));
       let savedExtra = {};
       try {
         savedExtra = JSON.parse(
@@ -70,21 +74,20 @@ function ProfilePage() {
     );
   }
 
-  const handleSaveProfile = (e) => {
+  const handleSaveProfile = async (e) => {
     e.preventDefault();
-    localStorage.setItem(
-      `nestly_profile_${currentUser.email}`,
-      JSON.stringify({
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        city: city.trim(),
-      })
-    );
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 2500);
+    try {
+      setSaveError('');
+      const result = await authService.updateProfile({ fullName: fullName.trim(), phone: phone.trim() });
+      dispatch(updateProfileSuccess(result.user));
+      localStorage.setItem(`nestly_profile_${currentUser.email}`, JSON.stringify({ city: city.trim() }));
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 2500);
+    } catch (error) { setSaveError(error.message); }
   };
 
   const handleLogout = () => {
+    sessionStorage.removeItem('accessToken');
     dispatch(logout());
     navigate('/login');
   };
@@ -102,12 +105,12 @@ function ProfilePage() {
 
             <div className="nestly-profile-stats">
               <div>
-                <strong>{bookings.length}</strong>
+                <strong>{bookingCount}</strong>
                 <span>Đơn đặt phòng</span>
               </div>
               <div>
                 <strong>
-                  {bookings.filter((b) => b.status !== 'cancelled').length}
+                  {bookingCount}
                 </strong>
                 <span>Chuyến đi sắp tới</span>
               </div>
@@ -160,6 +163,7 @@ function ProfilePage() {
                 </span>
               </div>
 
+              {saveError && <div className="nestly-profile-error" role="alert">{saveError}</div>}
               {savedNotice && (
                 <div className="nestly-profile-saved">
                   <CheckCircle2 size={17} />

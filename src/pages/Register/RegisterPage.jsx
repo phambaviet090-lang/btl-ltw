@@ -56,7 +56,7 @@ function RegisterPage() {
             setLoading(true);
 
             const result = await authService.register({
-                name: fullName.trim(),
+                fullName: fullName.trim(),
                 email: email.trim(),
                 phone: phone.trim(),
                 password

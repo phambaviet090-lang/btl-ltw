@@ -1,8 +1,8 @@
 import './BookingPage.css';
 import { useState, useMemo } from 'react';
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-import { addBooking } from '../../redux/slices/bookingSlice';
+import { useSelector } from 'react-redux';
+import bookingService from '../../services/bookingService';
 import { staysData } from '../../data/staysData';
 import {
   Check,
@@ -57,12 +57,10 @@ function BookingPage() {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
 
   const params = new URLSearchParams(location.search);
   const roomsCount = Math.max(1, Number(params.get('rooms')) || 1);
   const roomLabel = params.get('roomLabel') || `${roomsCount} × Phòng Tiêu Chuẩn`;
-  const customNightlyRate = Number(params.get('nightlyRate')) || 0;
   const paramCheckIn = params.get('checkIn') || getTodayString(2);
   const paramCheckOut = params.get('checkOut') || getTodayString(3);
 
@@ -75,7 +73,7 @@ function BookingPage() {
     return stays.find((item) => String(item.id) === String(id)) || stays[0] || null;
   }, [stays, id]);
 
-  const initialNames = splitFullName(currentUser?.name || '');
+  const initialNames = splitFullName(currentUser?.fullName || currentUser?.name || '');
 
   const [checkIn, setCheckIn] = useState(paramCheckIn);
   const [checkOut, setCheckOut] = useState(paramCheckOut);
@@ -87,6 +85,7 @@ function BookingPage() {
   const [phone, setPhone] = useState(currentUser?.phone || '');
   const [specialRequest, setSpecialRequest] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   if (!stay) {
     return (
@@ -100,47 +99,48 @@ function BookingPage() {
   }
 
   const nights = calculateNights(checkIn, checkOut);
-  const unitRate = customNightlyRate > 0 ? customNightlyRate : Number(stay.price || 0);
+  // Giá cuối cùng do Backend tính từ dữ liệu lưu trong MongoDB.
+  const unitRate = Number(stay.price || 0);
   const roomSubtotal = unitRate * roomsCount * nights;
   const taxAndFee = Math.round(roomSubtotal * 0.08);
   const totalPrice = roomSubtotal + taxAndFee;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!lastName.trim() || !firstName.trim() || !email.trim() || !phone.trim()) {
       setError('Vui lòng điền đầy đủ Họ, Tên, Địa chỉ email và Số điện thoại bắt buộc (*).');
       return;
     }
 
-    const fullName = `${lastName.trim()} ${firstName.trim()}`;
-    const bookingCode = `NST-${Date.now().toString().slice(-6)}`;
-
-    const newBooking = {
-      code: bookingCode,
-      stayId: stay.id,
-      stayName: stay.name,
-      stayLocation: stay.location,
-      stayImage: stay.image,
-      roomLabel,
-      roomsCount,
-      guestName: fullName,
-      guestEmail: email.trim(),
-      guestPhone: `${phoneCode} ${phone.trim()}`,
-      country,
-      checkIn,
-      checkOut,
-      guests: roomsCount * 2,
-      nights,
-      pricePerNight: unitRate,
-      serviceFee: taxAndFee,
-      totalPrice,
-      note: specialRequest.trim(),
-      status: 'Đã xác nhận',
-      createdAt: new Date().toISOString(),
-    };
-
-    dispatch(addBooking(newBooking));
-    navigate('/my-bookings');
+    if (!currentUser) {
+      navigate('/login', { state: { message: 'Vui lòng đăng nhập trước khi đặt phòng.' } });
+      return;
+    }
+    if (new Date(checkOut) <= new Date(checkIn)) {
+      setError('Ngày trả phòng phải sau ngày nhận phòng.');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      const fullName = `${lastName.trim()} ${firstName.trim()}`;
+      await bookingService.create({
+        homestayId: stay._id || stay.id,
+        checkIn,
+        checkOut,
+        guests: roomsCount * 2,
+        rooms: roomsCount,
+        fullName,
+        email: email.trim(),
+        phone: `${phoneCode} ${phone.trim()}`,
+        specialRequest: specialRequest.trim(),
+        paymentMethod: 'property',
+      });
+      navigate('/my-bookings');
+    } catch (requestError) {
+      setError(requestError.message || 'Không thể tạo đơn đặt phòng.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -300,7 +300,7 @@ function BookingPage() {
                 <UserCircle2 size={22} />
                 <div>
                   Đang đặt phòng với tài khoản{' '}
-                  <strong>{currentUser.name}</strong> ({currentUser.email})
+                  <strong>{currentUser.fullName || currentUser.name}</strong> ({currentUser.email})
                 </div>
               </div>
             )}
@@ -458,8 +458,8 @@ function BookingPage() {
                   <span>Không cần thẻ tín dụng · Thanh toán tại chỗ nghỉ</span>
                 </div>
 
-                <button type="submit" className="nestly-next-step-btn">
-                  <span>Tiếp theo: Hoàn tất đặt phòng</span>
+                <button type="submit" className="nestly-next-step-btn" disabled={submitting}>
+                  <span>{submitting ? 'Đang xử lý...' : 'Tiếp theo: Hoàn tất đặt phòng'}</span>
                   <ChevronRight size={18} />
                 </button>
               </div>
