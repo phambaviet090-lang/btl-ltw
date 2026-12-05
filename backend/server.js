@@ -134,14 +134,15 @@ async function seedInitialData() {
 }
 
 const PORT = process.env.PORT || 5000;
+const dbUri = process.env.MONGO_URI || process.env.MONGODB_URI;
 
-if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
-    console.error('Thiếu MONGO_URI hoặc JWT_SECRET trong backend/.env');
+if (!dbUri || !process.env.JWT_SECRET) {
+    console.error('Thiếu MONGO_URI (hoặc MONGODB_URI) hoặc JWT_SECRET trong backend/.env');
     process.exit(1);
 }
 
 mongoose
-    .connect(process.env.MONGO_URI)
+    .connect(dbUri)
     .then(async () => {
         console.log('Kết nối MongoDB thành công!');
         await seedInitialData();
