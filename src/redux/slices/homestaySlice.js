@@ -27,8 +27,8 @@ const homestaySlice = createSlice({
     },
     toggleFavorite: (state, action) => {
       const id = action.payload;
-      if (state.favorites.includes(id)) {
-        state.favorites = state.favorites.filter((item) => item !== id);
+      if (state.favorites.some((item) => String(item) === String(id))) {
+        state.favorites = state.favorites.filter((item) => String(item) !== String(id));
       } else {
         state.favorites.push(id);
       }

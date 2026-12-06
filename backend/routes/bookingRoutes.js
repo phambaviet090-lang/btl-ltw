@@ -45,7 +45,7 @@ router.patch('/:id/cancel', verifyToken, async (req, res) => {
 router.patch('/:id/status', verifyAdmin, async (req, res) => {
   const allowed = ['Đã xác nhận', 'Đã hủy'];
   if (!allowed.includes(req.body.status)) return res.status(400).json({ message: 'Trạng thái không hợp lệ.' });
-  const booking = await Booking.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true, runValidators: true });
+  const booking = await Booking.findByIdAndUpdate(req.params.id, { status: req.body.status }, { new: true, runValidators: true }).populate('homestay', 'name location image price');
   if (!booking) return res.status(404).json({ message: 'Không tìm thấy đơn đặt phòng.' });
   return res.json(booking);
 });

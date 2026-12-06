@@ -306,3 +306,14 @@
     align-items: flex-start;
   }
 }
+.admin-error{padding:10px 12px;border-radius:8px;background:#fef2f2;color:#b91c1c;font-size:13px}
+.admin-form-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.admin-form-title h3{margin:0}
+.admin-form-title button{border:0;background:transparent;color:#64748b;cursor:pointer}
+.admin-policy-options{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:14px}
+.admin-policy-options label{display:flex;align-items:center;gap:7px;font-size:13px;color:#334155}
+.admin-row-actions{display:flex;align-items:center;gap:7px}
+.admin-edit-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#1d4ed8;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.admin-status-select{padding:6px 9px;border:1px solid #cbd5e1;border-radius:7px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.admin-status-select.confirmed{background:#e6f4ea;color:#008009}
+.admin-status-select.cancelled{background:#fef2f2;color:#dc2626}

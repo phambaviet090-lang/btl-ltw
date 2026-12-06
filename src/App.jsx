@@ -25,6 +25,7 @@ import RegisterPage from './pages/Register/RegisterPage';
 import ProfilePage from './pages/Profile/ProfilePage';
 import MyBookingsPage from './pages/MyBookings/MyBookingsPage';
 import AdminPage from './pages/Admin/AdminPage';
+import FavoritesPage from './pages/Favorites/FavoritesPage';
 
 function HomePage() {
     return (
@@ -60,7 +61,7 @@ function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/activities" element={<ActivitiesPage />} />
-                <Route path="/favorites" element={<ActivitiesPage />} />
+                <Route path="/favorites" element={<FavoritesPage />} />
                 <Route path="/stay/:id" element={<DetailPage />} />
                 <Route path="/booking/:id" element={<BookingPage />} />
                 <Route path="/login" element={<LoginPage />} />

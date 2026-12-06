@@ -100,11 +100,12 @@ function SearchPage() {
 
   useEffect(() => {
     let active = true;
-    homestayService.list({ destination, type: propertyType })
+    // Lấy danh sách theo loại chỗ nghỉ; tìm điểm đến ở client để hỗ trợ tìm kiếm không dấu tiếng Việt.
+    homestayService.list({ type: propertyType })
       .then((data) => { if (active) dispatch(setHomestays(data.map((item) => ({ ...item, id: item._id || item.id })))); })
       .catch((error) => { if (active) setLoadError(error.message); });
     return () => { active = false; };
-  }, [dispatch, destination, propertyType]);
+  }, [dispatch, propertyType]);
 
   const mapQuery = encodeURIComponent(
     destination ? `${destination}, Việt Nam` : 'Việt Nam'
@@ -152,6 +153,21 @@ function SearchPage() {
     if (selectedPopular.includes('rating9')) {
       result = result.filter((stay) => Number(stay.rating || 0) >= 9);
     }
+    if (selectedPopular.includes('freeCancel')) {
+      result = result.filter((stay) => stay.freeCancellation === true);
+    }
+    if (selectedPopular.includes('breakfast')) {
+      result = result.filter((stay) => {
+        const amenities = normalizeText((stay.amenities || []).join(' '));
+        return stay.breakfastIncluded === true || amenities.includes('bua sang') || amenities.includes('breakfast');
+      });
+    }
+    if (selectedPopular.includes('airportShuttle')) {
+      result = result.filter((stay) => {
+        const amenities = normalizeText((stay.amenities || []).join(' '));
+        return stay.airportShuttle === true || amenities.includes('dua don san bay') || amenities.includes('airport shuttle');
+      });
+    }
 
     if (minRating > 0) {
       result = result.filter((stay) => Number(stay.rating || 0) >= minRating);
@@ -160,12 +176,18 @@ function SearchPage() {
     if (selectedAmenities.length > 0) {
       result = result.filter((stay) => {
         const stayAmenities = normalizeText((stay.amenities || []).join(' '));
-        return selectedAmenities.every((am) => {
-          const normAm = normalizeText(am);
-          if (normAm.includes('wifi')) return stayAmenities.includes('wi') || true;
-          if (normAm.includes('dieu hoa')) return stayAmenities.includes('dieu hoa') || Number(stay.stars) >= 3;
-          if (normAm.includes('ho boi')) return stay.type === 'Resort' || stayAmenities.includes('boi');
-          return true;
+        return selectedAmenities.every((amenity) => {
+          const key = normalizeText(amenity);
+          const patterns = {
+            wifi: ['wifi', 'wi-fi'],
+            'dieu hoa nhiet do': ['dieu hoa', 'may lanh', 'air conditioning'],
+            'cho do xe mien phi': ['cho do xe', 'bai do xe', 'dau xe', 'parking'],
+            'ho boi': ['ho boi', 'be boi', 'pool'],
+            'le tan 24 gio': ['le tan', 'reception', '24/7', '24 gio'],
+            'phong gia dinh': ['phong gia dinh', 'family room', 'family'],
+          };
+          const candidates = patterns[key] || [key];
+          return candidates.some((candidate) => stayAmenities.includes(candidate));
         });
       });
     }
@@ -451,7 +473,7 @@ function SearchPage() {
             {filteredStays.length > 0 ? (
               <div className="stay-list">
                 {filteredStays.map((stay) => {
-                  const isFav = favorites.includes(stay.id);
+                  const isFav = favorites.some((id) => String(id) === String(stay.id));
                   return (
                     <article className="stay-card" key={stay.id}>
                       <div className="stay-image">

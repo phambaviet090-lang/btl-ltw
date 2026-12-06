@@ -19,6 +19,9 @@ const homestaySchema = new mongoose.Schema(
         gallery: [{ type: String }],
         description: { type: String, default: '' },
         amenities: [{ type: String }],
+        freeCancellation: { type: Boolean, default: false },
+        breakfastIncluded: { type: Boolean, default: false },
+        airportShuttle: { type: Boolean, default: false },
     },
     { timestamps: true }
 );

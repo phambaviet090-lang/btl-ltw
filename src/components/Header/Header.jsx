@@ -11,7 +11,8 @@ import {
     UserRound,
     CalendarCheck,
     LayoutDashboard,
-    LogOut
+    LogOut,
+    Heart
 } from 'lucide-react';
 
 function Header() {
@@ -108,14 +109,15 @@ function Header() {
 
                     <Link
                         to="/activities"
-                        className={`nav-item ${
-                            location.pathname === '/activities' || location.pathname === '/favorites'
-                                ? 'active'
-                                : ''
-                        }`}
+                        className={`nav-item ${location.pathname === '/activities' ? 'active' : ''}`}
                     >
                         <FerrisWheel size={19} />
                         <span>Hoạt động</span>
+                    </Link>
+
+                    <Link to="/favorites" className={`nav-item ${location.pathname === '/favorites' ? 'active' : ''}`}>
+                        <Heart size={19} />
+                        <span>Yêu thích</span>
                     </Link>
 
                     <Link
